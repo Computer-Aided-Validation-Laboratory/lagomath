@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"tools"))
 from quiet import run
-from simd_harness import transform, supported_benchmark
+from simd_harness import transform, supported_benchmark, width_source, width_adapter
 
 
 def summarize(records):
@@ -34,6 +34,7 @@ def main():
     parser.add_argument('--samples', type=int)
     parser.add_argument('--runs', type=int)
     parser.add_argument('--implementation',choices=['scalar','simd','locality'],default='scalar')
+    parser.add_argument('--simd-bits',type=int,choices=[256,512],default=256)
     parser.add_argument('--simd-comparable',action='store_true',help='restrict scalar run to workloads with explicit SIMD kernels')
     parser.add_argument('--cpu',choices=['baseline','native'],default='baseline')
     parser.add_argument('--include-slow', action='store_true', help='include optional 512/1024 matrix workloads')
@@ -81,6 +82,7 @@ def main():
         if args.runs is not None:
             if args.runs < 1: parser.error('--runs must be positive')
             case['runs_per_sample'] = args.runs
+    library_source = width_source(args.simd_bits)
     cases = manifest['cases']
     dest = ROOT / 'benchmarks/results'
     dest.mkdir(parents=True, exist_ok=True)
@@ -95,20 +97,21 @@ def main():
         (override / 'manifest.json').write_text(json.dumps(manifest))
         (override / 'data.zig').write_text('pub const data = @embedFile("manifest.json");\n')
         env = dict(os.environ, LM_BENCH_MANIFEST=str(override / 'manifest.json'))
-        source=ROOT/('benchmarks/mojo/bench.mojo' if args.backend=='mojo' else 'src/benchmark.zig')
+        source=ROOT/'benchmarks/mojo/bench.mojo' if args.backend=='mojo' else library_source/'benchmark.zig'
         if args.implementation!='scalar':
             adapted=override/('bench.mojo' if args.backend=='mojo' else 'benchmark.zig')
-            adapted.write_text(transform(source.read_text(),'mojo' if args.backend=='mojo' else 'zig',benchmark=True,locality=args.implementation=='locality'))
+            language='mojo' if args.backend=='mojo' else 'zig'
+            adapted.write_text(width_adapter(transform(source.read_text(),language,benchmark=True,locality=args.implementation=='locality'),language,args.simd_bits))
             source=adapted
         started_utc=datetime.now(timezone.utc).isoformat()
         start_active=time.monotonic()
         start_boot=time.clock_gettime(getattr(time,'CLOCK_BOOTTIME',time.CLOCK_MONOTONIC))
         if args.backend == 'mojo':
             target_flags=['--target-cpu','x86-64'] if args.cpu=='baseline' else []
-            run([ROOT / '.venv/bin/mojo', 'build', '-O3', '-D', 'ASSERT=none', '--fp-mode','contract=off', *target_flags, '-I', ROOT / 'src/mojo', source, '-o', override / 'mojo-bench'], label='mojo-benchmark-build')
+            run([ROOT / '.venv/bin/mojo', 'build', '-O3', '-D', 'ASSERT=none', '--fp-mode','contract=off', *target_flags, '-I', library_source / 'mojo', source, '-o', override / 'mojo-bench'], label='mojo-benchmark-build')
             command = [override / 'mojo-bench','--jsonl']
         else:
-            command = ['zig', 'build', 'bench', '-Doptimize=ReleaseFast', '-Dcpu='+args.cpu, '-Dbench-source='+str(source.relative_to(ROOT)), '-Dbench-cases='+str((override/'data.zig').relative_to(ROOT)),'--','--jsonl']
+            command = ['zig', 'build', 'bench', '-Doptimize=ReleaseFast', '-Dcpu='+args.cpu, '-Dlibrary-source='+str((library_source/'root.zig').relative_to(ROOT)), '-Dbench-source='+str(source.relative_to(ROOT)), '-Dbench-cases='+str((override/'data.zig').relative_to(ROOT)),'--','--jsonl']
         proc = run(command, cwd=ROOT, env=env, label=args.backend+'-benchmark-'+args.label)
         suspended_seconds=max(0.0,(time.clock_gettime(getattr(time,'CLOCK_BOOTTIME',time.CLOCK_MONOTONIC))-start_boot)-(time.monotonic()-start_active))
         finished_utc=datetime.now(timezone.utc).isoformat()
@@ -146,6 +149,8 @@ def main():
     if source is not None:
         metadata['adapter_source']=str(source.relative_to(ROOT))
         metadata['adapter_sha256']=hashlib.sha256(source.read_bytes()).hexdigest()
+    metadata['simd_bits']=args.simd_bits
+    metadata['evaluated_source_hashes']={str(p.relative_to(library_source)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(library_source.rglob('*')) if p.suffix in ['.zig','.mojo']}
     metadata['implementation']=args.implementation
     metadata['fp_contraction']='off (strict arithmetic)'
     metadata['schedule_from']=str(args.schedule_from) if args.schedule_from else None

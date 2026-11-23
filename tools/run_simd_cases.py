@@ -1,9 +1,10 @@
 """Verify explicit SIMD against the existing independent numerical fixtures."""
+import argparse
 import json
 from pathlib import Path
 import sys
 from quiet import run
-from simd_harness import ROOT, transform, supported_case
+from simd_harness import ROOT, transform, supported_case, width_source
 
 
 def prepare():
@@ -22,16 +23,20 @@ def prepare():
 
 
 def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--simd-bits',type=int,choices=[256,512],default=256)
+    args=parser.parse_args()
+    library=width_source(args.simd_bits)
     dest,cases=prepare()
     for mode in ('Debug','ReleaseFast'):
-        run(['zig','build','cases',f'-Doptimize={mode}','-Dcases-source=build/simd-cases/cases.zig','-Dcases-data=build/simd-cases/data.zig','--','--quiet'],label='simd-cases-zig-'+mode)
+        run(['zig','build','cases',f'-Doptimize={mode}','-Dcpu=native','-Dlibrary-source='+str((library/'root.zig').relative_to(ROOT)),'-Dcases-source=build/simd-cases/cases.zig','-Dcases-data=build/simd-cases/data.zig','--','--quiet'],label='simd-cases-zig-'+mode)
         print(f'{len(cases)} SIMD Zig cases passed ({mode})',flush=True)
     for mode in ('-O0','-O3'):
         binary=dest/('mojo'+mode)
-        run([ROOT/'.venv/bin/mojo','build',mode,'-D','ASSERT=all','-I',ROOT/'src/mojo','-I',ROOT/'tests/mojo',dest/'cases.mojo','-o',binary],label='simd-cases-mojo-build'+mode)
+        run([ROOT/'.venv/bin/mojo','build',mode,'-D','ASSERT=all','-I',library/'mojo','-I',ROOT/'tests/mojo',dest/'cases.mojo','-o',binary],label='simd-cases-mojo-build'+mode)
         run([binary,'--quiet'],label='simd-cases-mojo'+mode)
         edges=dest/('mojo-edges'+mode)
-        run([ROOT/'.venv/bin/mojo','build',mode,'-D','ASSERT=all','-I',ROOT/'src/mojo',ROOT/'tests/mojo/simd_edges.mojo','-o',edges],label='simd-edges-mojo-build'+mode)
+        run([ROOT/'.venv/bin/mojo','build',mode,'-D','ASSERT=all','-I',library/'mojo',ROOT/'tests/mojo/simd_edges.mojo','-o',edges],label='simd-edges-mojo-build'+mode)
         run([edges],label='simd-edges-mojo'+mode)
         print(f'{len(cases)} SIMD Mojo cases and edge checks passed ({mode})',flush=True)
 

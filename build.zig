@@ -5,7 +5,7 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
 
     const lagomath = b.addModule("lagomath", .{
-        .root_source_file = b.path("src/root.zig"),
+        .root_source_file = b.path(b.option([]const u8, "library-source", "Library root for isolated evaluation") orelse "src/root.zig"),
         .target = target,
         .optimize = optimize,
     });

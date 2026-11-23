@@ -162,3 +162,38 @@ def matmulLocal[dtype: DType,oa: Origin,ob: Origin,od: Origin[mut=True]](a: lm.M
         for name in ('matrix','dest','tv'):
             source=source.replace(f'var {name} = lm.MatView',f'const {name} = lm.MatView')
     return source
+
+
+def width_source(bits):
+    """Isolated benchmark/test snapshot; public 256-bit sources stay unchanged."""
+    if bits not in (256, 512):
+        raise ValueError("SIMD width must be 256 or 512")
+    if bits == 256:
+        return ROOT / 'src'
+    dest = ROOT / 'build' / 'simd-width-512' / 'src'
+    for source in (ROOT / 'src').rglob('*'):
+        if source.suffix not in ('.zig', '.mojo'):
+            continue
+        text = source.read_text()
+        if source.stem.endswith('_simd'):
+            if source.suffix == '.zig':
+                text = re.sub(r'32\s*/\s*@sizeOf\(T\)', '64 / @sizeOf(T)', text)
+            else:
+                text = re.sub(r'8 if dtype\s*==\s*DType.float32 else 4',
+                              '16 if dtype == DType.float32 else 8', text)
+        target = dest / source.relative_to(ROOT / 'src')
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not target.exists() or target.read_text() != text:
+            target.write_text(text)
+    return dest
+
+
+def width_adapter(text, language, bits):
+    """Match locality-control microtile width to the manual kernels."""
+    if bits == 512:
+        if language == 'zig':
+            text = text.replace('const W=32/@sizeOf(T);', 'const W=64/@sizeOf(T);')
+        else:
+            text = text.replace('8 if dtype==DType.float32 else 4',
+                                '16 if dtype==DType.float32 else 8')
+    return text

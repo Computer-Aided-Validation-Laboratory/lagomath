@@ -22,6 +22,7 @@ VARIANTS=[('zig','scalar','auto'),('zig','simd','manual'),('mojo','scalar','auto
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--label-prefix',default='simd-native')
+    parser.add_argument('--simd-bits',type=int,choices=[256,512],default=256)
     parser.add_argument('--samples',type=int,default=10)
     parser.add_argument('--target-ms',type=float,default=10)
     parser.add_argument('--include-slow',action='store_true')
@@ -31,7 +32,7 @@ def main():
     def run(backend,implementation,label,timing):
         print(f'{datetime.now(timezone.utc).isoformat()} {label}',flush=True)
         command=[sys.executable,RUNNER,'--label',label,'--backend',backend,
-                 '--implementation',implementation,'--cpu','native']
+                 '--implementation',implementation,'--cpu','native','--simd-bits',str(args.simd_bits)]
         if implementation=='scalar':command+=['--simd-comparable']
         if args.include_slow:command+=['--include-slow']
         subprocess.run(command+list(map(str,timing)),cwd=ROOT,check=True)
@@ -39,10 +40,10 @@ def main():
     pilots=[]
     for backend,implementation,name in VARIANTS:
         # Stable pilot paths allow executable reuse; every timing is freshly run.
-        pilots.append(run(backend,implementation,f'{backend}-{name}-pilot',['--samples',2]))
+        pilots.append(run(backend,implementation,f'{backend}-{name}-{args.simd_bits}-pilot',['--samples',2]))
     calibrations=[]
     for backend,implementation,name in VARIANTS:
-        calibrations.append(run(backend,implementation,f'{backend}-{name}-calibration',
+        calibrations.append(run(backend,implementation,f'{backend}-{name}-{args.simd_bits}-calibration',
             ['--samples',2,'--target-ms',2,'--calibration',*pilots]))
     final={}
     for backend,implementation,name in VARIANTS:
@@ -56,7 +57,7 @@ def main():
     summaries={key:json.loads(path.read_text()) for key,path in final.items()}
     assert len({d['manifest_sha256'] for d in summaries.values()})==1,'Timing schedules differ'
     report=dict(created_utc=datetime.now(timezone.utc).isoformat(),samples=args.samples,
-                target_ms=args.target_ms,target='native',fp_contraction='off',
+                target_ms=args.target_ms,simd_bits=args.simd_bits,target='native',fp_contraction='off',
                 note='speedup=automatic median/manual median; values above 1 favour manual SIMD',
                 inputs={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in list(final.values())+list(controls.values())},
                 backends={})
