@@ -19,18 +19,82 @@ def catalog():
       for op,prefix in operations.items():
        for rep in reps:
         name=prefix+rep
-        zig=(ROOT/f'src/{module}.zig').read_text()
-        mojo=(ROOT/f'src/mojo/{module}.mojo').read_text()
-        ids=[c['id'] for c in cases if c['suite']==suite and c['operation']==op and c['representation']==rep]
-        benchids=[c['id'] for c in benches if c['operation']==op and c['representation']==rep]
-        entries.append(dict(name=name,module=module,representation=rep,zig=name in zig,mojo=name in mojo,dtypes=['f32','f64'],shared_case_ids=ids,benchmark_ids=benchids,cabi=op in ['dot','axpy','matvec','matmul','gauss','cholesky']))
-    for rep in ['Mat','MatView']:
-      for prefix,op in [('factorLU','luReuse'),('factorCholesky','choleskyReuse')]:
-        name=prefix+rep
-        entries.append(dict(name=name,module='linsolve',representation=rep,zig=name in (ROOT/'src/linsolve.zig').read_text(),mojo=name in (ROOT/'src/mojo/linsolve.mojo').read_text(),dtypes=['f32','f64'],shared_case_ids=[c['id'] for c in cases if c['suite']=='linsolve' and c['operation']==op and c['representation']==rep],benchmark_ids=[c['id'] for c in benches if c['operation']==op and c['representation']==rep],cabi=False))
-    def entry(name,module,rep,operations,suite=None,kind='numerical'):
-        ids=[c['id'] for c in cases if c['representation']==rep and c['operation'] in operations and (suite is None or c['suite']==suite)]
-        entries.append(dict(name=name,module=module,representation=rep,kind=kind,zig=name in (ROOT/f'src/{module}.zig').read_text(),mojo=name in (ROOT/f'src/mojo/{module}.mojo').read_text(),dtypes=['f32','f64'],shared_case_ids=ids,benchmark_ids=[c['id'] for c in benches if c['representation']==rep and c['operation'] in operations],cabi=False))
+        zig = (ROOT / f'src/{module}.zig').read_text()
+        ids = [
+            c['id']
+            for c in cases
+            if c['suite'] == suite
+            and c['operation'] == op
+            and c['representation'] == rep
+        ]
+        benchids = [
+            c['id']
+            for c in benches
+            if c['operation'] == op and c['representation'] == rep
+        ]
+        entries.append(
+            dict(
+                name=name,
+                module=module,
+                representation=rep,
+                zig=name in zig,
+                dtypes=['f32', 'f64'],
+                shared_case_ids=ids,
+                benchmark_ids=benchids,
+                cabi=op in ['dot', 'axpy', 'matvec', 'matmul', 'gauss', 'cholesky'],
+            )
+        )
+    for rep in ['Mat', 'MatView']:
+      for prefix, op in [('factorLU', 'luReuse'), ('factorCholesky', 'choleskyReuse')]:
+        name = prefix + rep
+        entries.append(
+            dict(
+                name=name,
+                module='linsolve',
+                representation=rep,
+                zig=name in (ROOT / 'src/linsolve.zig').read_text(),
+                dtypes=['f32', 'f64'],
+                shared_case_ids=[
+                    c['id']
+                    for c in cases
+                    if c['suite'] == 'linsolve'
+                    and c['operation'] == op
+                    and c['representation'] == rep
+                ],
+                benchmark_ids=[
+                    c['id']
+                    for c in benches
+                    if c['operation'] == op and c['representation'] == rep
+                ],
+                cabi=False,
+            )
+        )
+    def entry(name, module, rep, operations, suite=None, kind='numerical'):
+        ids = [
+            c['id']
+            for c in cases
+            if c['representation'] == rep
+            and c['operation'] in operations
+            and (suite is None or c['suite'] == suite)
+        ]
+        entries.append(
+            dict(
+                name=name,
+                module=module,
+                representation=rep,
+                kind=kind,
+                zig=name in (ROOT / f'src/{module}.zig').read_text(),
+                dtypes=['f32', 'f64'],
+                shared_case_ids=ids,
+                benchmark_ids=[
+                    c['id']
+                    for c in benches
+                    if c['representation'] == rep
+                    and c['operation'] in operations
+                ],
+                cabi=False,
+            )
+        )
     for rep in ['Vec','VecView']:
         entry('norm'+rep,'vecops',rep,['normL2','legacyNorms'])
         entry('squaredNorm'+rep,'vecops',rep,['normL2Square','legacyNorms'])
@@ -44,15 +108,50 @@ def catalog():
             entry(prefix+rep+'Checked','linsolve',rep,[op])
     entry("matchArrayDims","ndarraytype","NDArray",["matchDims"])
     # Full source inventories make the retained compatibility surface reviewable.
-    inventory={}
-    for language,paths in [('zig',sorted((ROOT/'src').glob('*.zig'))),('mojo',sorted((ROOT/'src/mojo').glob('*.mojo')))]:
-        inventory[language]={str(p.relative_to(ROOT)):re.findall(r'(?:pub fn|\bdef|\bstruct)\s+(\w+)',p.read_text()) for p in paths if p.stem not in ['benchmark','case_runner','extended_cases','cabi','contracts']}
-    return dict(schema_version=2,methods=method_catalog(ROOT,cases,benches),canonical_operations=entries,source_inventory=inventory,compatibility_policy='Historical Zig aliases and convenience namespaces retained; canonical parity is audited independently.',coverage_policy='Every canonical operation must exist in both languages and have shared numerical cases; no absent backend counts as passing.',numeric_domains={'f32':'canonical','f64':'canonical','integers':'shared i32 constructor/access/arithmetic subset; floating kernels require f32/f64'})
+    inventory = {
+        'zig': {
+            str(p.relative_to(ROOT)): re.findall(
+                r'(?:pub fn|\bstruct)\s+(\w+)', p.read_text()
+            )
+            for p in sorted((ROOT / 'src').glob('*.zig'))
+            if p.stem
+            not in ['benchmark', 'case_runner', 'extended_cases', 'cabi', 'contracts']
+        }
+    }
+    return dict(
+        schema_version=2,
+        methods=method_catalog(ROOT, cases, benches),
+        canonical_operations=entries,
+        source_inventory=inventory,
+        compatibility_policy=(
+            'Historical Zig aliases and convenience namespaces retained; '
+            'canonical operations are audited independently.'
+        ),
+        coverage_policy=(
+            'Every canonical operation must exist in Zig and have shared '
+            'numerical cases.'
+        ),
+        numeric_domains={
+            'f32': 'canonical',
+            'f64': 'canonical',
+            'integers': (
+                'shared i32 constructor/access/arithmetic subset; '
+                'floating kernels require f32/f64'
+            ),
+        },
+    )
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');args=parser.parse_args()
-    result=catalog()
-    gaps=[e['name'] for e in result['canonical_operations']+result['methods'] if not e['zig'] or not e['mojo'] or (e.get('kind')!='mechanical' and not e['shared_case_ids'])]
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    result = catalog()
+    gaps = [
+        e['name']
+        for e in result['canonical_operations'] + result['methods']
+        if not e['zig']
+        or (e.get('kind') != 'mechanical' and not e['shared_case_ids'])
+    ]
     if gaps:raise SystemExit('API gaps: '+', '.join(gaps))
     path=ROOT/'docs/api_manifest.json';text=json.dumps(result,indent=2)+'\n'
     if args.check:

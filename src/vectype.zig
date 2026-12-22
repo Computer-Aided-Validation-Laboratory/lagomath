@@ -22,7 +22,7 @@ pub fn Vec(comptime elem_n: comptime_int, comptime T: type) type {
         const Self: type = @This();
 
         pub fn initFill(fill_val: T) Self {
-            return .{ .vec = [_]T{fill_val} ** elem_n };
+            return .{ .vec = @splat(fill_val) };
         }
 
         pub fn initOnes() Self {

@@ -326,7 +326,7 @@ pub fn main(init: std.process.Init) !void {
 }
 
 /// Named historical unit tests execute shared cases through the same adapter.
-/// The Python/native Mojo runners execute these identical IDs in the full corpus.
+/// The shared verification runners execute these identical IDs in the full corpus.
 pub fn verifyLegacy(id: []const u8) !void {
     const registry = try std.json.parseFromSlice(struct { tests: []struct { id: []const u8, case_ids: []const []const u8 } }, std.testing.allocator, @import("shared_cases").legacy_registry, .{ .ignore_unknown_fields = true });
     defer registry.deinit();

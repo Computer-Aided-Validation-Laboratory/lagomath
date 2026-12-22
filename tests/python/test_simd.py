@@ -11,7 +11,7 @@ def test_manual_simd_shared_cases():
 
 def test_simd_function_names_are_explicit():
     import re
-    paths=list((ROOT/'src').glob('*_simd.zig'))+list((ROOT/'src/mojo').glob('*_simd.mojo'))
+    paths = list((ROOT / 'src').glob('*_simd.zig'))
     assert paths
     for path in paths:
         names=re.findall(r'\b(?:fn|def)\s+(\w+)',path.read_text())

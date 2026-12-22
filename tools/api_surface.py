@@ -21,14 +21,38 @@ def method_catalog(root,cases,benches):
     SURFACES['sliceops'][1]['slicePrint']=[]
     for owner,(module,methods) in SURFACES.items():
         zigmodule={'matviewops':'matviewtype','ndarrayops':'ndarraytype','mappedndarraytype':'ndarraytype','smallmatops':'mattype'}.get(module,module)
-        zig=(root/f'src/{zigmodule}.zig').read_text()
-        mojo=(root/f'src/mojo/{module}.mojo').read_text()
+        zig = (root / f'src/{zigmodule}.zig').read_text()
         representation=('Mat' if owner.startswith('Mat') and owner not in ['MatView','MatViewOps','MappedNDArray'] else 'Vec' if owner.startswith('Vec3') else 'NDArray' if owner in ['NDArrayOps','MappedNDArray'] else owner)
         if owner=='MatViewOps':representation='MatView'
         if owner=='sliceops':representation='slice'
         for method,ops in methods.items():
             ids=[c['id'] for c in cases if c['representation']==representation and c['operation'] in ops and (not owner.startswith('Mat22') or c['inputs']['shape'][:2]==[2,2]) and (not owner.startswith('Mat33') or c['inputs']['shape'][:2]==[3,3]) and (not owner.startswith('Mat44') or c['inputs']['shape'][:2]==[4,4])]
-            entries.append(dict(name=owner+'.'+method,zig_module=zigmodule,mojo_module=module,representation=representation,zig=bool(__import__('re').search(r'pub fn\s+'+method+r'\b',zig)),mojo=bool(__import__('re').search(r'def\s+'+method+r'\b',mojo)),kind='mechanical' if not ops else 'numerical',shared_case_ids=ids,benchmark_ids=[c['id'] for c in benches if c['representation']==representation and c['operation'] in ops],cabi=False,verification='native cleanup/type checking or printing smoke' if not ops else 'shared native numerical cases'))
+            entries.append(
+                dict(
+                    name=owner + '.' + method,
+                    zig_module=zigmodule,
+                    representation=representation,
+                    zig=bool(
+                        __import__('re').search(
+                            r'pub fn\s+' + method + r'\b', zig
+                        )
+                    ),
+                    kind='mechanical' if not ops else 'numerical',
+                    shared_case_ids=ids,
+                    benchmark_ids=[
+                        c['id']
+                        for c in benches
+                        if c['representation'] == representation
+                        and c['operation'] in ops
+                    ],
+                    cabi=False,
+                    verification=(
+                        'native cleanup/type checking or printing smoke'
+                        if not ops
+                        else 'shared native numerical cases'
+                    ),
+                )
+            )
         # Fail if a newly exposed method is omitted from the reviewed registry.
         if owner in ['Vec','VecView','Mat','MatView','NDArray']:
             import re

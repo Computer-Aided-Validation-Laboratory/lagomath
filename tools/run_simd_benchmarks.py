@@ -16,7 +16,7 @@ from datetime import datetime,timezone
 ROOT=Path(__file__).resolve().parents[1]
 RESULTS=ROOT/'benchmarks/results'
 RUNNER=ROOT/'benchmarks/python/run_benchmarks.py'
-VARIANTS=[('zig','scalar','auto'),('zig','simd','manual'),('mojo','scalar','auto'),('mojo','simd','manual')]
+VARIANTS = [('zig', 'scalar', 'auto'), ('zig', 'simd', 'manual')]
 
 
 def main():
@@ -52,7 +52,7 @@ def main():
             ['--samples',args.samples,'--target-ms',args.target_ms,'--calibration',*calibrations])
     controls={}
     schedule=ROOT/'build/bench-override'/f'{args.label_prefix}-zig-auto'/'manifest.json'
-    for backend in ('zig','mojo'):
+    for backend in ('zig',):
         controls[backend]=run(backend,'locality',f'{args.label_prefix}-{backend}-locality',['--schedule-from',schedule])
     summaries={key:json.loads(path.read_text()) for key,path in final.items()}
     assert len({d['manifest_sha256'] for d in summaries.values()})==1,'Timing schedules differ'
@@ -61,7 +61,7 @@ def main():
                 note='speedup=automatic median/manual median; values above 1 favour manual SIMD',
                 inputs={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in list(final.values())+list(controls.values())},
                 backends={})
-    for backend in ('zig','mojo'):
+    for backend in ('zig',):
         auto=summaries[(backend,'auto')]['results'];manual=summaries[(backend,'manual')]['results']
         control=json.loads(controls[backend].read_text())['results']
         assert auto.keys()==manual.keys()
@@ -78,7 +78,11 @@ def main():
         report['backends'][backend]=rows
     path=RESULTS/f'{args.label_prefix}.comparison.json'
     path.write_text(json.dumps(report,indent=2)+'\n')
-    print(f'Validated {len(rows)} shared workloads in all four variants; report: {path}',flush=True)
+    print(
+        f'Validated {len(rows)} shared workloads in both variants; '
+        f'report: {path}',
+        flush=True,
+    )
 
 
 if __name__=='__main__':main()

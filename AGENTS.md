@@ -1,6 +1,6 @@
 # Lagomath — Agent Instructions
 
-Lagomath is a lightweight, performance-oriented numerical mathematics library for vectors, matrices and multidimensional arrays. Its Zig implementation is the current codebase; a corresponding Mojo implementation and C ABI interoperability are planned. Prioritise **numerical correctness, performance, explicit memory semantics and simplicity for users** together.
+Lagomath is a lightweight, performance-oriented numerical mathematics library for vectors, matrices and multidimensional arrays implemented in Zig, with optional C ABI interoperability. Prioritise **numerical correctness, performance, explicit memory semantics and simplicity for users** together.
 
 ## 1. Development workflow — mandatory stage gates
 
@@ -11,7 +11,7 @@ Lagomath is a lightweight, performance-oriented numerical mathematics library fo
 - Develop and refactor the Zig mathematical types, scalar operations, algorithms and focused Zig tests.
 - Use the current Zig code as the starting point; follow approved plans for API renames and structural changes.
 - Keep the implementation scalar by default. Do not add SIMD variants or benchmark-driven optimisations unless explicitly requested.
-- Do not propagate changes into Mojo, C ABI, Python integration or unrelated consumers.
+- Do not propagate changes into the C ABI, Python integration or unrelated consumers.
 - Run focused tests first; use the existing quiet runner rather than verbose output.
 
 ```bash
@@ -25,7 +25,7 @@ zig build test -Doptimize=Debug
 - Complete approved refactoring and exercise the full relevant numerical test cases, including dimensions, layout, views, mutation, ownership, errors and edge cases within the supported contract.
 - Run Debug and ReleaseFast tests, the example and package-boundary consumer check.
 - Investigate discrepancies; do not silently adjust reference answers or loosen tolerances.
-- Remain within Zig. Do not implement Mojo, C ABI or Python just because Zig checks pass.
+- Remain within Zig. Do not implement C ABI or Python changes just because Zig checks pass.
 
 ```bash
 zig fmt --check .
@@ -35,20 +35,12 @@ zig build run-example
 (cd integration/consumer && zig build run)
 ```
 
-### Stage 3 — Mojo implementation and cross-language parity
-
-- Enter **only** after explicit approval of the Zig API/behaviour and instruction to implement or update Mojo.
-- Use the approved shared mathematical definitions, semantics and test cases, not ad hoc translations of implementation details.
-- Maintain matching public type names and equivalent numerical semantics where the languages permit, while retaining idiomatic Zig and Mojo ownership/lifetime models.
-- Run the relevant Mojo tests and the shared Zig/Mojo numerical cases. Discover actual Mojo commands in the repository; do not invent targets.
-- Do not add the C ABI or Python tests without a separate explicit instruction.
-
-### Stage 4 — C ABI and interoperability
+### Stage 3 — C ABI and interoperability
 
 - Enter **only** when explicitly directed to expose an approved feature through a C ABI.
-- Export minimal, stable, C-compatible representations and functions. Do not expose compiler-specific Zig or Mojo type layouts as a public ABI.
+- Export minimal, stable, C-compatible representations and functions. Do not expose compiler-specific Zig type layouts as a public ABI.
 - Make allocation, deallocation, ownership, dimensionality, scalar types, status codes and error handling explicit across the boundary.
-- Add ABI tests, including Python `pytest`/`cffi` tests against the **built** Zig or Mojo library when requested by the feature plan. Test exported behaviour and failure paths, not just symbol presence.
+- Add ABI tests, including Python `pytest`/`cffi` tests against the **built** Zig library when requested by the feature plan. Test exported behaviour and failure paths, not just symbol presence.
 - Keep bindings restricted to approved functionality; do not expand the native API as part of binding work.
 
 ### Optional SIMD evaluation — separate approval gate
@@ -70,7 +62,7 @@ zig build run-example
 ## 3. Lagomath-specific engineering rules
 
 1. **Numerical library contracts matter.** Document and test the supported scalar types, shapes, layout, indexing, aliasing and floating-point behaviour. Do not silently change those contracts.
-2. **Consistent mathematical types.** The approved target names across Zig and Mojo are `Vec`, `Mat`, `VecView`, `MatView`, `NDArray` and `NDView`. The repository currently uses older names such as `VecStack`, `MatStack`, `VecSlice` and `MatSlice`; rename only within an authorised task. Do not add compatibility shims unless asked.
+2. **Consistent mathematical types.** The approved target names are `Vec`, `Mat`, `VecView`, `MatView`, `NDArray` and `NDView`. The repository currently retains older compatibility names such as `VecStack`, `MatStack`, `VecSlice` and `MatSlice`; rename or remove only within an authorised task. Do not add compatibility shims unless asked.
 3. **Distinct ownership semantics.** `Vec` and `Mat` are fixed-size inline values; `VecView` and `MatView` are borrowed views; `NDArray` owns multidimensional storage; `NDView` borrows multidimensional storage. Ensure APIs, copying, mutation, deinitialisation and lifetimes reflect that distinction.
 4. **Explicit memory layout.** Establish row/column ordering, strides, contiguity and indexing conventions before implementing kernels. Support strided access only where the declared view contract requires it; avoid hidden conversions and copies.
 5. **Allocation is explicit.** Make allocating operations and allocator responsibilities obvious. Keep fixed-size operations and ordinary borrowed-view kernels allocation-free; never return dangling views or scratch-backed storage.
@@ -81,13 +73,12 @@ zig build run-example
 10. **Performance is measured, not assumed.** Consider data locality, copies, branches, loop order, temporaries and call overhead. Establish scalar baselines before optimisation; compare representative small and large vectors, matrices and multidimensional shapes.
 11. **Keep numeric comparisons meaningful.** Use exact equality where mathematically warranted, and justified absolute/relative tolerances for floating-point results. Do not hide discrepancies behind excessively loose tolerances.
 12. **Allow clean API evolution.** Lagomath is actively developed. Prefer a coherent future API over deprecated names, wrapper layers and backwards-compatibility scaffolding, unless compatibility is an explicit requirement.
-13. **Maintain language parity without artificial uniformity.** Share type names, operations, case data and expected outcomes across Zig and Mojo; implementation techniques may differ to respect each language's memory and performance model.
-14. **Report evidence.** Distinguish tested behaviour from expectations. State the commands run, failures and untested paths, especially for benchmark and cross-language claims.
+13. **Report evidence.** Distinguish tested behaviour from expectations. State the commands run, failures and untested paths, especially for benchmark claims.
 
 ## 4. Shared numerical testing and performance cases
 
 - Follow the approved plan for common JSON test fixtures and performance-case definitions when they exist. **Do not invent or move fixture files without instruction.**
-- Use one language-neutral definition of cases and expected mathematical behaviour for Zig and Mojo. JSON is the interchange format, not the preferred storage format for internal hot-loop data.
+- Use one language-neutral definition of cases and expected mathematical behaviour. JSON is the interchange format, not the preferred storage format for internal hot-loop data.
 - Include fixed-size and dynamically sized cases, vector/matrix/ND dimensions, non-square shapes, very small and representative larger workloads, views, aliasing, mutability, boundaries and supported errors.
 - For algorithms, compare to independent mathematical references or analytically tractable cases where practical; ensure reference values and tolerances are explicit.
 - Separate correctness fixtures from performance cases. Do not time JSON parsing, setup, allocations or fixture conversion unless these are intentionally part of the measured operation.
@@ -135,7 +126,7 @@ These rules summarise the [CAVL Zig Style Guide](https://github.com/Computer-Aid
 
 ## 7. Current repository commands and scope
 
-The commands below are **verified from the current repository README/build script**; future Mojo, benchmark and ABI commands must be checked once implemented.
+The commands below are **verified from the current repository README/build script**; benchmark and ABI commands must be checked against the build configuration.
 
 ```bash
 zig build test                      # Quiet unit suite
@@ -147,4 +138,4 @@ zig build run-example
 zig fmt --check .
 ```
 
-The current repository is a Zig source-only library targeting Zig 0.16.x, with `src/`, `examples/basic/`, `integration/consumer/`, `dev/` and `scripts/`. Do not assume a separately built native library, functioning Mojo package, C ABI target or Python test suite already exists.
+The current repository is a Zig source-only library targeting Zig 0.17.x, with `src/`, `examples/basic/`, `integration/consumer/`, `dev/` and `scripts/`. Do not assume a separately built native library, C ABI target or Python test suite is needed for Zig consumers.

@@ -53,7 +53,7 @@ pub fn build(b: *std.Build) void {
     }) });
     benchmark.root_module.addImport("lagomath", lagomath);
     const run_benchmark = b.addRunArtifact(benchmark);
-    if (b.args) |args| run_benchmark.addArgs(args);
+    run_benchmark.addPassthruArgs();
     b.step("bench", "Run shared JSON scalar benchmark cases").dependOn(&run_benchmark.step);
     const runner = b.addExecutable(.{ .name = "lagomath-cases", .root_module = b.createModule(.{
         .root_source_file = b.path(b.option([]const u8, "cases-source", "Numerical adapter source") orelse "src/case_runner.zig"),
@@ -63,7 +63,7 @@ pub fn build(b: *std.Build) void {
     }) });
     runner.root_module.addImport("lagomath", lagomath);
     const run_cases = b.addRunArtifact(runner);
-    if (b.args) |args| run_cases.addArgs(args);
+    run_cases.addPassthruArgs();
     b.step("cases", "Run shared numerical fixtures").dependOn(&run_cases.step);
     const verify_cases = b.addRunArtifact(runner);
     verify_cases.addArg("--quiet");

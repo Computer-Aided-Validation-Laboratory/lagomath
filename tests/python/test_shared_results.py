@@ -39,13 +39,6 @@ def test_zig(mode):
     (ROOT/'build').mkdir(exist_ok=True)
     (ROOT/'build'/f'coverage-zig-native-{mode}.json').write_text(json.dumps(records))
 
-@pytest.mark.parametrize('artifact',['mojo-cases','mojo-cases-debug'])
-def test_mojo(libraries,artifact):
-    p=subprocess.run([ROOT/'build'/artifact,'--jsonl'],cwd=ROOT,capture_output=True,text=True,check=True)
-    records=[json.loads(s) for s in p.stdout.splitlines()]
-    verify(records)
-    (ROOT/'build'/f'coverage-mojo-native-{artifact}.json').write_text(json.dumps(records))
-
 def assert_reference_tree(actual, frozen, *, dtype=None, numerical=False, path='root'):
     if isinstance(frozen,dict):
         assert isinstance(actual,dict) and actual.keys()==frozen.keys(),path

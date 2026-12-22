@@ -99,88 +99,28 @@ fn matmulLocal(comptime T:type,a:lm.MatView(T),b:lm.MatView(T),out:lm.MatView(T)
     }
 }
 '''
-    else:
-        for v in ('v','av'):
-            suffix='Vec' if v=='v' else 'VecView'
-            for op in ('sum','mean','min','max'):
-                source=re.sub(r'\b'+v+r'\.'+op+r'\(\)',f'lm.vecops_simd.{op}{suffix}SIMD({v})',source)
-        for op in ('add','sub'):source=source.replace(f'v.{op}(w)',f'lm.vecops_simd.{op}VecSIMD(v,w)')
-        for op in ('add','sub','mul','div'):
-            source=source.replace(f'dst.{op}InPlace(bv)',f'lm.vecops_simd.{op}VecViewSIMD(av,bv,dst)')
-        source=source.replace('matrix.transpose()','lm.matops_simd.transposeMatSIMD(matrix)')
-        source=source.replace('matrix.transpose(lm.MatView(output, shape[1], shape[0]))','lm.matops_simd.transposeMatViewSIMD(matrix,lm.MatView(output,shape[1],shape[0]))')
-        source=source.replace('matrix.trace()','lm.matops_simd.traceMatSIMD(matrix)')
-        if not benchmark:
-            start=source.index('def run[')
-            source=source[:start]+source[start:].replace('lm.matops_simd.traceMatSIMD(matrix)','lm.matops_simd.traceMatViewSIMD(matrix)')
-        for n in (2,3,4):
-            source=source.replace(f'lm.Mat{n}{n}Ops.det(', 'lm.smallmatops_simd.detMatSIMD(').replace(f'lm.Mat{n}{n}Ops.invChecked(', 'lm.smallmatops_simd.invMatCheckedSIMD(').replace(f'lm.Mat{n}{n}Ops.inv(', 'lm.smallmatops_simd.invMatSIMD(')
-        if benchmark:
-            source=source.replace('''                for j in range(total):
-                    checksum += array.getFlat(j)''','''                checksum = lm.sliceops_simd.sumSIMD(array.data.as_imm())''')
-            source=source.replace('a.transpose()','lm.matops_simd.transposeMatSIMD(a)').replace('av.transpose(tv)','lm.matops_simd.transposeMatViewSIMD(av,tv)').replace('matrix.transpose(wm)','lm.matops_simd.transposeMatViewSIMD(matrix,wm)')
-            source=source.replace('lm.MatViewOps[dtype].add(matrix, matrix2, wm)','lm.matops_simd.addMatViewSIMD(matrix,matrix2,wm)')
-        if benchmark:
-            source=source.replace('batchDotScalar(av.data.as_imm(),bv.data.as_imm(),dst[0:n])','lm.vecops_simd.dotBatchSIMD[3](av.data.as_imm(),bv.data.as_imm(),dst[0:n])')
-            source=source.replace('dst.fill(2)','lm.sliceops_simd.fillSIMD(dst,Scalar[dtype](2))').replace('wm.fill(2)','lm.matops_simd.fillMatViewSIMD(wm,Scalar[dtype](2))')
-            for method in ('sub','mulElemWise','divElemWise'):
-                source=source.replace(f'lm.MatViewOps[dtype].{method}(matrix,matrix2,wm)',f'lm.matops_simd.{method}MatViewSIMD(matrix,matrix2,wm)')
-            source=source.replace('lm.MatViewOps[dtype].mulScal(matrix,Scalar[dtype](0.5),wm)','lm.matops_simd.mulScalMatViewSIMD(matrix,Scalar[dtype](0.5),wm)')
-            source=source.replace('lm.matops_simd.traceMatSIMD(matrix)','lm.matops_simd.traceMatViewSIMD(matrix)')
-        if locality:
-            source='from std.collections import Array\n'+source
-            source=source.replace('lm.matops_simd.mulMatMatViewSIMD(matrix, matrix2, wm)','matmulLocal(matrix,matrix2,wm)').replace('lm.matops_simd.mulMatMatViewSIMD(av, bv, ov)','matmulLocal(av,bv,ov)')
-            source+='''
-
-def matmulLocal[dtype: DType,oa: Origin,ob: Origin,od: Origin[mut=True]](a: lm.MatView[dtype,oa],b: lm.MatView[dtype,ob],dst: lm.MatView[dtype,od]):
-    comptime W = 8 if dtype==DType.float32 else 4
-    var row = 0
-    while row<a.rows_num:
-        var col = 0
-        while col+W<=b.cols_num:
-            var acc = Array[Scalar[dtype],4*W](fill=0)
-            for k in range(a.cols_num):
-                comptime for r in range(4):
-                    if row+r<a.rows_num:
-                        comptime for j in range(W):
-                            acc[r*W+j] += a.get(row+r,k)*b.get(k,col+j)
-            comptime for r in range(4):
-                if row+r<a.rows_num:
-                    comptime for j in range(W):
-                        dst.set(row+r,col+j,acc[r*W+j])
-            col += W
-        while col<b.cols_num:
-            for r in range(row,min(row+4,a.rows_num)):
-                var value: Scalar[dtype] = 0
-                for k in range(a.cols_num):
-                    value += a.get(r,k)*b.get(k,col)
-                dst.set(r,col,value)
-            col += 1
-        row += 4
-'''
-    if language=='zig':
-        for name in ('matrix','dest','tv'):
-            source=source.replace(f'var {name} = lm.MatView',f'const {name} = lm.MatView')
+    if language != 'zig':
+        raise ValueError(f'Unsupported language: {language}')
+    for name in ('matrix', 'dest', 'tv'):
+        source = source.replace(
+            f'var {name} = lm.MatView', f'const {name} = lm.MatView'
+        )
     return source
 
 
 def width_source(bits):
     """Isolated benchmark/test snapshot; public 256-bit sources stay unchanged."""
     if bits not in (256, 512):
-        raise ValueError("SIMD width must be 256 or 512")
+        raise ValueError('SIMD width must be 256 or 512')
     if bits == 256:
         return ROOT / 'src'
     dest = ROOT / 'build' / 'simd-width-512' / 'src'
     for source in (ROOT / 'src').rglob('*'):
-        if source.suffix not in ('.zig', '.mojo'):
+        if source.suffix != '.zig':
             continue
         text = source.read_text()
         if source.stem.endswith('_simd'):
-            if source.suffix == '.zig':
-                text = re.sub(r'32\s*/\s*@sizeOf\(T\)', '64 / @sizeOf(T)', text)
-            else:
-                text = re.sub(r'8 if dtype\s*==\s*DType.float32 else 4',
-                              '16 if dtype == DType.float32 else 8', text)
+            text = re.sub(r'32\s*/\s*@sizeOf\(T\)', '64 / @sizeOf(T)', text)
         target = dest / source.relative_to(ROOT / 'src')
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.exists() or target.read_text() != text:
@@ -190,10 +130,6 @@ def width_source(bits):
 
 def width_adapter(text, language, bits):
     """Match locality-control microtile width to the manual kernels."""
-    if bits == 512:
-        if language == 'zig':
-            text = text.replace('const W=32/@sizeOf(T);', 'const W=64/@sizeOf(T);')
-        else:
-            text = text.replace('8 if dtype==DType.float32 else 4',
-                                '16 if dtype==DType.float32 else 8')
+    if bits == 512 and language == 'zig':
+        text = text.replace('const W=32/@sizeOf(T);', 'const W=64/@sizeOf(T);')
     return text

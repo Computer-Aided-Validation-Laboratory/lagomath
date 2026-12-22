@@ -33,7 +33,7 @@ pub fn Mat(
         const Self: type = @This();
 
         pub fn initFill(fill_val: T) Self {
-            return .{ .mat = [_][cols_n]T{[_]T{fill_val} ** cols_n} ** rows_n };
+            return .{ .mat = @splat(@splat(fill_val)) };
         }
 
         pub fn initZeros() Self {

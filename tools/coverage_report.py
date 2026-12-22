@@ -5,7 +5,12 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def report():
     cases=json.loads((ROOT/'tests/cases/all.json').read_text())['cases']
-    names=['zig-native-Debug','zig-native-ReleaseFast','mojo-native-mojo-cases','mojo-native-mojo-cases-debug','zig-cabi','zig_release-cabi','mojo-cabi','mojo_debug-cabi']
+    names = [
+        'zig-native-Debug',
+        'zig-native-ReleaseFast',
+        'zig-cabi',
+        'zig_release-cabi',
+    ]
     records={}
     for name in names:
         path=ROOT/'build'/f'coverage-{name}.json'
@@ -26,4 +31,5 @@ def report():
     (ROOT/'build/coverage-matrix.json').write_text(json.dumps(matrix,indent=2)+'\n')
     return len(matrix)
 
-if __name__=='__main__':print(f'{report()} cases across eight backend/build configurations')
+if __name__ == '__main__':
+    print(f'{report()} cases across four backend/build configurations')

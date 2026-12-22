@@ -4,10 +4,8 @@
     {
       "name": "Vec.initFill",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.fill.Vec.methods.f32",
@@ -20,10 +18,8 @@
     {
       "name": "Vec.initOnes",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.ones.Vec.methods.f32",
@@ -36,10 +32,8 @@
     {
       "name": "Vec.initZeros",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.zeros.Vec.methods.f32",
@@ -52,10 +46,8 @@
     {
       "name": "Vec.initSlice",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "types.valueCopy.Vec.ownership.f32",
@@ -68,10 +60,8 @@
     {
       "name": "Vec.get",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "types.valueCopy.Vec.ownership.f32",
@@ -84,10 +74,8 @@
     {
       "name": "Vec.set",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "types.valueCopy.Vec.ownership.f32",
@@ -100,10 +88,8 @@
     {
       "name": "Vec.x",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.coordinates.Vec.methods.f32",
@@ -116,10 +102,8 @@
     {
       "name": "Vec.y",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.coordinates.Vec.methods.f32",
@@ -132,10 +116,8 @@
     {
       "name": "Vec.z",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.coordinates.Vec.methods.f32",
@@ -148,10 +130,8 @@
     {
       "name": "Vec.w",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.coordinates.Vec.methods.f32",
@@ -164,10 +144,8 @@
     {
       "name": "Vec.add",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.add.Vec.1.f32",
@@ -196,10 +174,8 @@
     {
       "name": "Vec.sub",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.sub.Vec.3.f32",
@@ -218,10 +194,8 @@
     {
       "name": "Vec.mulScal",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.scale.Vec.methods.f32",
@@ -234,10 +208,8 @@
     {
       "name": "Vec.dot",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.dot.Vec.1.f32",
@@ -277,10 +249,8 @@
     {
       "name": "Vec.normL1",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.normL1.Vec.3.f32",
@@ -301,10 +271,8 @@
     {
       "name": "Vec.normL2",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.normL2.Vec.3.f32",
@@ -344,10 +312,8 @@
     {
       "name": "Vec.normL2Square",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.normL2Square.Vec.3.f32",
@@ -368,10 +334,8 @@
     {
       "name": "Vec.norm",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.legacyNorms.Vec.methods.f32",
@@ -384,10 +348,8 @@
     {
       "name": "Vec.squaredNorm",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.legacyNorms.Vec.methods.f32",
@@ -400,10 +362,8 @@
     {
       "name": "Vec.vecLen",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.legacyNorms.Vec.methods.f32",
@@ -416,10 +376,8 @@
     {
       "name": "Vec.max",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.extremaIndices.Vec.methods.f32",
@@ -434,10 +392,8 @@
     {
       "name": "Vec.min",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.extremaIndices.Vec.methods.f32",
@@ -452,10 +408,8 @@
     {
       "name": "Vec.sum",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.sum.Vec.3.f32",
@@ -470,10 +424,8 @@
     {
       "name": "Vec.mean",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.mean.Vec.3.f32",
@@ -488,10 +440,8 @@
     {
       "name": "Vec.apply",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.applySqrt.Vec.methods.f32",
@@ -508,10 +458,8 @@
     {
       "name": "Vec.vecPrint",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "mechanical",
       "shared_case_ids": [],
       "benchmark_ids": [],
@@ -521,10 +469,8 @@
     {
       "name": "VecView.init",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "types.viewMutation.VecView.ownership.f32",
@@ -537,10 +483,8 @@
     {
       "name": "VecView.fill",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.fill.VecView.methods.f32",
@@ -553,10 +497,8 @@
     {
       "name": "VecView.get",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "types.viewMutation.VecView.ownership.f32",
@@ -569,10 +511,8 @@
     {
       "name": "VecView.set",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "types.viewMutation.VecView.ownership.f32",
@@ -585,10 +525,8 @@
     {
       "name": "VecView.addInPlace",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.add.VecView.1.f32",
@@ -625,10 +563,8 @@
     {
       "name": "VecView.subInPlace",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.sub.VecView.3.f32",
@@ -647,10 +583,8 @@
     {
       "name": "VecView.mulInPlace",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.mul.VecView.3.f32",
@@ -663,10 +597,8 @@
     {
       "name": "VecView.divInPlace",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.div.VecView.3.f32",
@@ -681,10 +613,8 @@
     {
       "name": "VecView.mulScalInPlace",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.scale.VecView.methods.f32",
@@ -697,10 +627,8 @@
     {
       "name": "VecView.applyInPlace",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.applySqrt.VecView.methods.f32",
@@ -717,10 +645,8 @@
     {
       "name": "VecView.dot",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.dot.VecView.1.f32",
@@ -780,10 +706,8 @@
     {
       "name": "VecView.normL1",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.normL1.VecView.3.f32",
@@ -808,10 +732,8 @@
     {
       "name": "VecView.normL2",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.normL2.VecView.3.f32",
@@ -840,10 +762,8 @@
     {
       "name": "VecView.normL2Square",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.normL2Square.VecView.3.f32",
@@ -868,10 +788,8 @@
     {
       "name": "VecView.norm",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.legacyNorms.VecView.methods.f32",
@@ -884,10 +802,8 @@
     {
       "name": "VecView.squaredNorm",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.legacyNorms.VecView.methods.f32",
@@ -900,10 +816,8 @@
     {
       "name": "VecView.vecLen",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.legacyNorms.VecView.methods.f32",
@@ -916,10 +830,8 @@
     {
       "name": "VecView.max",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.extremaIndices.VecView.methods.f32",
@@ -934,10 +846,8 @@
     {
       "name": "VecView.min",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.extremaIndices.VecView.methods.f32",
@@ -952,10 +862,8 @@
     {
       "name": "VecView.sum",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.sum.VecView.3.f32",
@@ -974,10 +882,8 @@
     {
       "name": "VecView.mean",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.mean.VecView.3.f32",
@@ -996,10 +902,8 @@
     {
       "name": "VecView.vecPrint",
       "zig_module": "vecviewtype",
-      "mojo_module": "vecviewtype",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "kind": "mechanical",
       "shared_case_ids": [],
       "benchmark_ids": [],
@@ -1009,10 +913,8 @@
     {
       "name": "Mat.initFill",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.fill.Mat.3x3.f32",
@@ -1029,10 +931,8 @@
     {
       "name": "Mat.initZeros",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.zeros.Mat.3x3.f32",
@@ -1049,10 +949,8 @@
     {
       "name": "Mat.initOnes",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.ones.Mat.3x3.f32",
@@ -1069,10 +967,8 @@
     {
       "name": "Mat.initDiag",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.diag.Mat.3x3.f32",
@@ -1089,10 +985,8 @@
     {
       "name": "Mat.initIdentity",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.identity.Mat.3x3.f32",
@@ -1109,10 +1003,8 @@
     {
       "name": "Mat.initSlice",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "types.valueCopy.Mat.ownership.f32",
@@ -1125,10 +1017,8 @@
     {
       "name": "Mat.initRows",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.initRows.Mat.3x3.f32",
@@ -1145,10 +1035,8 @@
     {
       "name": "Mat.get",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "types.valueCopy.Mat.ownership.f32",
@@ -1161,10 +1049,8 @@
     {
       "name": "Mat.set",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "types.valueCopy.Mat.ownership.f32",
@@ -1177,10 +1063,8 @@
     {
       "name": "Mat.getRowVec",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.row.Mat.3x3.f32",
@@ -1197,10 +1081,8 @@
     {
       "name": "Mat.getColVec",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.column.Mat.3x3.f32",
@@ -1217,10 +1099,8 @@
     {
       "name": "Mat.getSubMat",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.submatrix.Mat.3x3.f32",
@@ -1237,10 +1117,8 @@
     {
       "name": "Mat.insertRowVec",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.insertRow.Mat.3x3.f32",
@@ -1257,10 +1135,8 @@
     {
       "name": "Mat.insertColVec",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.insertColumn.Mat.3x3.f32",
@@ -1277,10 +1153,8 @@
     {
       "name": "Mat.insertSubMat",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.insertSubmatrix.Mat.3x3.f32",
@@ -1297,10 +1171,8 @@
     {
       "name": "Mat.transpose",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.transpose.Mat.2x2x2.f32",
@@ -1342,10 +1214,8 @@
     {
       "name": "Mat.trace",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.trace.Mat.3x3x3.f32",
@@ -1360,10 +1230,8 @@
     {
       "name": "Mat.add",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.add.Mat.3x3.f32",
@@ -1380,10 +1248,8 @@
     {
       "name": "Mat.sub",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.sub.Mat.3x3.f32",
@@ -1400,10 +1266,8 @@
     {
       "name": "Mat.mulScal",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.scale.Mat.3x3.f32",
@@ -1420,10 +1284,8 @@
     {
       "name": "Mat.mulVec",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.mulVecMethod.Mat.3.f32",
@@ -1436,10 +1298,8 @@
     {
       "name": "Mat.mulMat",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.mulMatMethod.Mat.3.f32",
@@ -1452,10 +1312,8 @@
     {
       "name": "Mat.mulMatRect",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.mulMatRectMethod.Mat.3.f32",
@@ -1468,10 +1326,8 @@
     {
       "name": "Mat.matPrint",
       "zig_module": "mattype",
-      "mojo_module": "mattype",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "mechanical",
       "shared_case_ids": [],
       "benchmark_ids": [],
@@ -1481,10 +1337,8 @@
     {
       "name": "MatView.init",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.matmul.MatView.1x1x1.f32",
@@ -1574,10 +1428,8 @@
     {
       "name": "MatView.initAlloc",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.transposeSquare.MatView.3x3.f32",
@@ -1590,10 +1442,8 @@
     {
       "name": "MatView.fill",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.fill.MatView.3x3.f32",
@@ -1610,10 +1460,8 @@
     {
       "name": "MatView.fillDiag",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.diag.MatView.3x3.f32",
@@ -1630,10 +1478,8 @@
     {
       "name": "MatView.identity",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.identity.MatView.3x3.f32",
@@ -1650,10 +1496,8 @@
     {
       "name": "MatView.get",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.matmul.MatView.1x1x1.f32",
@@ -1743,10 +1587,8 @@
     {
       "name": "MatView.set",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.matmul.MatView.1x1x1.f32",
@@ -1836,10 +1678,8 @@
     {
       "name": "MatView.flatIndex",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.flatAccess.MatView.3x3.f32",
@@ -1856,10 +1696,8 @@
     {
       "name": "MatView.rowBase",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.flatHelpers.MatView.3x3.f32",
@@ -1876,10 +1714,8 @@
     {
       "name": "MatView.getFlat",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.flatHelpers.MatView.3x3.f32",
@@ -1896,10 +1732,8 @@
     {
       "name": "MatView.setFlat",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.flatAccess.MatView.3x3.f32",
@@ -1916,10 +1750,8 @@
     {
       "name": "MatView.transposeSquare",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.transposeSquare.MatView.3x3.f32",
@@ -1932,10 +1764,8 @@
     {
       "name": "MatView.transpose",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.transpose.MatView.2x2x2.f32",
@@ -1995,10 +1825,8 @@
     {
       "name": "MatView.trace",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.trace.MatView.3x3x3.f32",
@@ -2022,10 +1850,8 @@
     {
       "name": "MatView.addInPlace",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.add.MatView.3x3.f32",
@@ -2042,10 +1868,8 @@
     {
       "name": "MatView.subInPlace",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.sub.MatView.3x3.f32",
@@ -2062,10 +1886,8 @@
     {
       "name": "MatView.mulInPlace",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.mulInPlace.MatView.3x3.f32",
@@ -2082,10 +1904,8 @@
     {
       "name": "MatView.divInPlace",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.divInPlace.MatView.3x3.f32",
@@ -2102,10 +1922,8 @@
     {
       "name": "MatView.mulScalInPlace",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.scale.MatView.3x3.f32",
@@ -2122,10 +1940,8 @@
     {
       "name": "MatView.getSlice",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.rowMutation.MatView.methods.f32",
@@ -2138,10 +1954,8 @@
     {
       "name": "MatView.matPrint",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "mechanical",
       "shared_case_ids": [],
       "benchmark_ids": [],
@@ -2151,10 +1965,8 @@
     {
       "name": "MatView.minByRow",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.columnExtrema.MatView.3x3.f32",
@@ -2171,10 +1983,8 @@
     {
       "name": "MatView.maxByRow",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewtype",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.columnExtrema.MatView.3x3.f32",
@@ -2191,10 +2001,8 @@
     {
       "name": "MatViewOps.add",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewops",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.addOut.MatView.3.f32",
@@ -2207,10 +2015,8 @@
     {
       "name": "MatViewOps.sub",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewops",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.subOut.MatView.3.f32",
@@ -2223,10 +2029,8 @@
     {
       "name": "MatViewOps.mulElemWise",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewops",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.mulOut.MatView.3x3.f32",
@@ -2243,10 +2047,8 @@
     {
       "name": "MatViewOps.divElemWise",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewops",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.divOut.MatView.3x3.f32",
@@ -2263,10 +2065,8 @@
     {
       "name": "MatViewOps.mulScal",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewops",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.scaleOut.MatView.3.f32",
@@ -2279,10 +2079,8 @@
     {
       "name": "MatViewOps.mulVec",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewops",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.mulVecView.MatView.3.f32",
@@ -2295,10 +2093,8 @@
     {
       "name": "MatViewOps.mulSquare",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewops",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.mulSquareView.MatView.3.f32",
@@ -2311,10 +2107,8 @@
     {
       "name": "MatViewOps.mul",
       "zig_module": "matviewtype",
-      "mojo_module": "matviewops",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.mulView.MatView.3.f32",
@@ -2327,10 +2121,8 @@
     {
       "name": "NDArray.init",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "ndarray.getFlatIdx.NDArray.1.f32",
@@ -2372,10 +2164,8 @@
     {
       "name": "NDArray.initFlat",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.initFlat.NDArray.1.f32",
@@ -2406,10 +2196,8 @@
     {
       "name": "NDArray.deinit",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "mechanical",
       "shared_case_ids": [],
       "benchmark_ids": [],
@@ -2419,10 +2207,8 @@
     {
       "name": "NDArray.set",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.getset.NDArray.1.first.f32",
@@ -2601,10 +2387,8 @@
     {
       "name": "NDArray.get",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.getset.NDArray.1.first.f32",
@@ -2783,10 +2567,8 @@
     {
       "name": "NDArray.getFlat",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.dupe.NDArray.1.f32",
@@ -2817,10 +2599,8 @@
     {
       "name": "NDArray.setFlat",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.getset.NDArray.1.first.f32",
@@ -2999,10 +2779,8 @@
     {
       "name": "NDArray.getFlatIdx",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "ndarray.getFlatIdx.NDArray.1.f32",
@@ -3044,10 +2822,8 @@
     {
       "name": "NDArray.planeBase",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "ndarray.planeBase.NDArray.3.f32",
@@ -3077,10 +2853,8 @@
     {
       "name": "NDArray.subBase2",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "ndarray.subBase2.NDArray.2x3.f32",
@@ -3108,10 +2882,8 @@
     {
       "name": "NDArray.offset2",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "ndarray.offset2.NDArray.2x3.f32",
@@ -3127,10 +2899,8 @@
     {
       "name": "NDArray.offset3",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "ndarray.offset3.NDArray.2x3x4.f32",
@@ -3146,10 +2916,8 @@
     {
       "name": "NDArray.offset4",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "ndarray.offset4.NDArray.2x3x4x5.f32",
@@ -3165,10 +2933,8 @@
     {
       "name": "NDArray.calcFlatStride",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "ndarray.calcFlatStride.NDArray.3.f32",
@@ -3189,10 +2955,8 @@
     {
       "name": "NDArray.fill",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.fill.NDArray.1.f32",
@@ -3223,10 +2987,8 @@
     {
       "name": "NDArray.addInPlace",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.add.NDArray.1.f32",
@@ -3257,10 +3019,8 @@
     {
       "name": "NDArray.subInPlace",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.sub.NDArray.1.f32",
@@ -3291,10 +3051,8 @@
     {
       "name": "NDArray.mulInPlace",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.mulInPlace.NDArray.1.f32",
@@ -3325,10 +3083,8 @@
     {
       "name": "NDArray.divInPlace",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.divInPlace.NDArray.1.f32",
@@ -3359,10 +3115,8 @@
     {
       "name": "NDArray.mulScalInPlace",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.scale.NDArray.1.f32",
@@ -3393,10 +3147,8 @@
     {
       "name": "NDArray.getSlice",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.getSlice.NDArray.methods.f32",
@@ -3409,10 +3161,8 @@
     {
       "name": "NDArray.getPlaneSlice",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.planeTail.NDArray.methods.f32",
@@ -3425,10 +3175,8 @@
     {
       "name": "NDArray.fixedPrefixView",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "ndarray.fixedPrefixView.NDArray.2x3.f32",
@@ -3476,10 +3224,8 @@
     {
       "name": "NDArray.dupe",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.dupe.NDArray.1.f32",
@@ -3510,10 +3256,8 @@
     {
       "name": "NDArrayOps.add",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarrayops",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.addOut.NDArray.1.f32",
@@ -3544,10 +3288,8 @@
     {
       "name": "NDArrayOps.sub",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarrayops",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.subOut.NDArray.1.f32",
@@ -3578,10 +3320,8 @@
     {
       "name": "NDArrayOps.mulElemWise",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarrayops",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.mulOut.NDArray.1.f32",
@@ -3612,10 +3352,8 @@
     {
       "name": "NDArrayOps.divElemWise",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarrayops",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.divOut.NDArray.1.f32",
@@ -3646,10 +3384,8 @@
     {
       "name": "NDArrayOps.extractMat",
       "zig_module": "ndarraytype",
-      "mojo_module": "ndarrayops",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.extractMat.NDArray.methods.f32",
@@ -3662,10 +3398,8 @@
     {
       "name": "Vec3Ops.cross",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.cross.Vec.basis.f32",
@@ -3680,10 +3414,8 @@
     {
       "name": "Vec3SliceOps.min",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.componentExtrema.Vec.methods.f32",
@@ -3696,10 +3428,8 @@
     {
       "name": "Vec3SliceOps.max",
       "zig_module": "vectype",
-      "mojo_module": "vectype",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.componentExtrema.Vec.methods.f32",
@@ -3712,10 +3442,8 @@
     {
       "name": "Mat22Ops.adj",
       "zig_module": "mattype",
-      "mojo_module": "smallmatops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.adj.Mat.methods.f32",
@@ -3728,10 +3456,8 @@
     {
       "name": "Mat22Ops.det",
       "zig_module": "mattype",
-      "mojo_module": "smallmatops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.det.Mat.2.dense.f32",
@@ -3753,10 +3479,8 @@
     {
       "name": "Mat22Ops.inv",
       "zig_module": "mattype",
-      "mojo_module": "smallmatops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.inv.Mat.2.dense.f32",
@@ -3782,10 +3506,8 @@
     {
       "name": "Mat22Ops.invChecked",
       "zig_module": "mattype",
-      "mojo_module": "smallmatops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.inv.Mat.2.dense.f32",
@@ -3811,10 +3533,8 @@
     {
       "name": "Mat33Ops.det",
       "zig_module": "mattype",
-      "mojo_module": "smallmatops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.det.Mat.3.dense.f32",
@@ -3836,10 +3556,8 @@
     {
       "name": "Mat33Ops.inv",
       "zig_module": "mattype",
-      "mojo_module": "smallmatops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.inv.Mat.3.dense.f32",
@@ -3863,10 +3581,8 @@
     {
       "name": "Mat33Ops.invChecked",
       "zig_module": "mattype",
-      "mojo_module": "smallmatops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.inv.Mat.3.dense.f32",
@@ -3890,10 +3606,8 @@
     {
       "name": "Mat44Ops.det",
       "zig_module": "mattype",
-      "mojo_module": "smallmatops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.det.Mat.4.dense.f32",
@@ -3915,10 +3629,8 @@
     {
       "name": "Mat44Ops.inv",
       "zig_module": "mattype",
-      "mojo_module": "smallmatops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.inv.Mat.4.dense.f32",
@@ -3944,10 +3656,8 @@
     {
       "name": "Mat44Ops.invChecked",
       "zig_module": "mattype",
-      "mojo_module": "smallmatops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "matops.inv.Mat.4.dense.f32",
@@ -3973,10 +3683,8 @@
     {
       "name": "Mat44Ops.insertMat22",
       "zig_module": "mattype",
-      "mojo_module": "smallmatops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.insertMat22.Mat.methods.f32",
@@ -3989,10 +3697,8 @@
     {
       "name": "Mat44Ops.mulVec3",
       "zig_module": "mattype",
-      "mojo_module": "smallmatops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.mulVec3.Mat.methods.f32",
@@ -4005,10 +3711,8 @@
     {
       "name": "MappedNDArray.deinit",
       "zig_module": "ndarraytype",
-      "mojo_module": "mappedndarraytype",
       "representation": "NDArray",
       "zig": true,
-      "mojo": true,
       "kind": "mechanical",
       "shared_case_ids": [],
       "benchmark_ids": [],
@@ -4018,10 +3722,8 @@
     {
       "name": "sliceops.max",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.extremaIndices.slice.methods.f32",
@@ -4036,10 +3738,8 @@
     {
       "name": "sliceops.min",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.extremaIndices.slice.methods.f32",
@@ -4054,10 +3754,8 @@
     {
       "name": "sliceops.sum",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.sum.slice.3.f32",
@@ -4099,10 +3797,8 @@
     {
       "name": "sliceops.mean",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.mean.slice.3.f32",
@@ -4130,10 +3826,8 @@
     {
       "name": "sliceops.exp",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.applyExp.slice.methods.f32",
@@ -4146,10 +3840,8 @@
     {
       "name": "sliceops.apply",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.partialApply.slice.methods.f32",
@@ -4162,10 +3854,8 @@
     {
       "name": "sliceops.rangeLen",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.rangeLen.slice.methods.f32",
@@ -4178,10 +3868,8 @@
     {
       "name": "sliceops.dot",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.dot.slice.1.f32",
@@ -4216,10 +3904,8 @@
     {
       "name": "sliceops.normL1",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.normL1.slice.3.f32",
@@ -4251,10 +3937,8 @@
     {
       "name": "sliceops.normL2",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.normL2.slice.3.f32",
@@ -4290,10 +3974,8 @@
     {
       "name": "sliceops.normL2Square",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.normL2Square.slice.3.f32",
@@ -4325,10 +4007,8 @@
     {
       "name": "sliceops.norm",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.legacyNorms.slice.methods.f32",
@@ -4341,10 +4021,8 @@
     {
       "name": "sliceops.vecLen",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.legacyNorms.slice.methods.f32",
@@ -4357,10 +4035,8 @@
     {
       "name": "sliceops.add",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.add.slice.1.f32",
@@ -4420,10 +4096,8 @@
     {
       "name": "sliceops.sub",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.sub.slice.3.f32",
@@ -4451,10 +4125,8 @@
     {
       "name": "sliceops.mul",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.mul.slice.3.f32",
@@ -4490,10 +4162,8 @@
     {
       "name": "sliceops.div",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "vecops.div.slice.3.f32",
@@ -4517,10 +4187,8 @@
     {
       "name": "sliceops.mulScal",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.scale.slice.methods.f32",
@@ -4542,10 +4210,8 @@
     {
       "name": "sliceops.addChecked",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.addChecked.slice.methods.f32",
@@ -4558,10 +4224,8 @@
     {
       "name": "sliceops.subChecked",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.subChecked.slice.methods.f32",
@@ -4574,10 +4238,8 @@
     {
       "name": "sliceops.mulChecked",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.mulChecked.slice.methods.f32",
@@ -4590,10 +4252,8 @@
     {
       "name": "sliceops.divChecked",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.divChecked.slice.methods.f32",
@@ -4606,10 +4266,8 @@
     {
       "name": "sliceops.mulScalChecked",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "numerical",
       "shared_case_ids": [
         "extended.mulScalChecked.slice.methods.f32",
@@ -4622,10 +4280,8 @@
     {
       "name": "sliceops.slicePrint",
       "zig_module": "sliceops",
-      "mojo_module": "sliceops",
       "representation": "slice",
       "zig": true,
-      "mojo": true,
       "kind": "mechanical",
       "shared_case_ids": [],
       "benchmark_ids": [],
@@ -4639,7 +4295,6 @@
       "module": "vecops",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -4683,7 +4338,6 @@
       "module": "vecops",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -4747,7 +4401,6 @@
       "module": "vecops",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -4772,7 +4425,6 @@
       "module": "vecops",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -4801,7 +4453,6 @@
       "module": "vecops",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -4845,7 +4496,6 @@
       "module": "vecops",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -4878,7 +4528,6 @@
       "module": "vecops",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -4903,7 +4552,6 @@
       "module": "vecops",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -4932,7 +4580,6 @@
       "module": "vecops",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -4949,7 +4596,6 @@
       "module": "vecops",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -4966,7 +4612,6 @@
       "module": "vecops",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -4989,7 +4634,6 @@
       "module": "vecops",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5012,7 +4656,6 @@
       "module": "vecops",
       "representation": "Vec",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5044,7 +4687,6 @@
       "module": "vecops",
       "representation": "VecView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5061,7 +4703,6 @@
       "module": "matops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5119,7 +4760,6 @@
       "module": "matops",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5195,7 +4835,6 @@
       "module": "matops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5271,7 +4910,6 @@
       "module": "matops",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5365,7 +5003,6 @@
       "module": "matops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5391,7 +5028,6 @@
       "module": "matops",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5425,7 +5061,6 @@
       "module": "matops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5457,7 +5092,6 @@
       "module": "matops",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5495,7 +5129,6 @@
       "module": "matops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5514,7 +5147,6 @@
       "module": "matops",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5533,7 +5165,6 @@
       "module": "matops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5552,7 +5183,6 @@
       "module": "matops",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5571,7 +5201,6 @@
       "module": "matops",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5594,7 +5223,6 @@
       "module": "matops",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5617,7 +5245,6 @@
       "module": "linsolve",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5712,7 +5339,6 @@
       "module": "linsolve",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5811,7 +5437,6 @@
       "module": "linsolve",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -5898,7 +5523,6 @@
       "module": "linsolve",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6009,7 +5633,6 @@
       "module": "linsolve",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6074,7 +5697,6 @@
       "module": "linsolve",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6163,7 +5785,6 @@
       "module": "linsolve",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6205,7 +5826,6 @@
       "module": "linsolve",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6259,7 +5879,6 @@
       "module": "linsolve",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6299,7 +5918,6 @@
       "module": "linsolve",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6351,7 +5969,6 @@
       "module": "linsolve",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6393,7 +6010,6 @@
       "module": "linsolve",
       "representation": "Mat",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6433,7 +6049,6 @@
       "module": "linsolve",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6487,7 +6102,6 @@
       "module": "linsolve",
       "representation": "MatView",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6540,7 +6154,6 @@
       "representation": "Vec",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6587,7 +6200,6 @@
       "representation": "Vec",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6615,7 +6227,6 @@
       "representation": "Vec",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6633,7 +6244,6 @@
       "representation": "VecView",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6669,7 +6279,6 @@
       "representation": "VecView",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6701,7 +6310,6 @@
       "representation": "VecView",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6719,7 +6327,6 @@
       "representation": "Mat",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6759,7 +6366,6 @@
       "representation": "Mat",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6799,7 +6405,6 @@
       "representation": "Mat",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6839,7 +6444,6 @@
       "representation": "Mat",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -6935,7 +6539,6 @@
       "representation": "Mat",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7023,7 +6626,6 @@
       "representation": "Mat",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7089,7 +6691,6 @@
       "representation": "Mat",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7134,7 +6735,6 @@
       "representation": "Mat",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7177,7 +6777,6 @@
       "representation": "Mat",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7220,7 +6819,6 @@
       "representation": "Mat",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7261,7 +6859,6 @@
       "representation": "MatView",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7285,7 +6882,6 @@
       "representation": "MatView",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7318,7 +6914,6 @@
       "representation": "MatView",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7351,7 +6946,6 @@
       "representation": "MatView",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7451,7 +7045,6 @@
       "representation": "MatView",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7563,7 +7156,6 @@
       "representation": "MatView",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7653,7 +7245,6 @@
       "representation": "MatView",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7710,7 +7301,6 @@
       "representation": "MatView",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7765,7 +7355,6 @@
       "representation": "MatView",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7820,7 +7409,6 @@
       "representation": "MatView",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -7873,7 +7461,6 @@
       "representation": "NDArray",
       "kind": "numerical",
       "zig": true,
-      "mojo": true,
       "dtypes": [
         "f32",
         "f64"
@@ -8334,476 +7921,10 @@
         "mean",
         "vecPrint"
       ]
-    },
-    "mojo": {
-      "src/mojo/cholesky.mojo": [
-        "factorCholeskyMatView",
-        "solveCholeskyFactoredMatView",
-        "solveCholeskyMatView",
-        "solveCholeskyMatViewChecked",
-        "factorCholeskyMatViewChecked",
-        "solveCholeskyFactoredMatViewChecked"
-      ],
-      "src/mojo/cholesky_simd.mojo": [
-        "factorCholeskyMatViewSIMD",
-        "solveCholeskyFactoredMatViewSIMD",
-        "solveCholeskyMatViewSIMD",
-        "solveCholeskyMatViewCheckedSIMD",
-        "factorCholeskyMatViewCheckedSIMD",
-        "solveCholeskyFactoredMatViewCheckedSIMD"
-      ],
-      "src/mojo/gauss.mojo": [
-        "epsilon",
-        "solveMatView",
-        "solveMatViewChecked"
-      ],
-      "src/mojo/gauss_simd.mojo": [
-        "epsilonSIMD",
-        "solveMatViewSIMD",
-        "solveMatViewCheckedSIMD"
-      ],
-      "src/mojo/lagomath.mojo": [],
-      "src/mojo/linsolve.mojo": [
-        "solveGaussMat",
-        "solveGaussMatChecked",
-        "solveLUMat",
-        "solveLUMatChecked",
-        "solveCholeskyMat",
-        "solveCholeskyMatChecked",
-        "LU",
-        "__init__",
-        "Cholesky",
-        "__init__",
-        "factorLUMat",
-        "solveLUFactoredMat",
-        "factorCholeskyMat",
-        "solveCholeskyFactoredMat",
-        "factorLUMatChecked",
-        "factorCholeskyMatChecked",
-        "solveLUFactoredMatChecked",
-        "solveCholeskyFactoredMatChecked"
-      ],
-      "src/mojo/linsolve_simd.mojo": [
-        "solveGaussMatSIMD",
-        "solveGaussMatCheckedSIMD",
-        "solveLUMatSIMD",
-        "solveLUMatCheckedSIMD",
-        "solveCholeskyMatSIMD",
-        "solveCholeskyMatCheckedSIMD",
-        "factorLUMatSIMD",
-        "solveLUFactoredMatSIMD",
-        "factorCholeskyMatSIMD",
-        "solveCholeskyFactoredMatSIMD",
-        "factorLUMatCheckedSIMD",
-        "factorCholeskyMatCheckedSIMD",
-        "solveLUFactoredMatCheckedSIMD",
-        "solveCholeskyFactoredMatCheckedSIMD"
-      ],
-      "src/mojo/lu.mojo": [
-        "factorLUMatView",
-        "solveLUFactoredMatView",
-        "solveLUMatView",
-        "solveLUMatViewChecked",
-        "factorLUMatViewChecked",
-        "solveLUFactoredMatViewChecked"
-      ],
-      "src/mojo/lu_simd.mojo": [
-        "factorLUMatViewSIMD",
-        "solveLUFactoredMatViewSIMD",
-        "solveLUMatViewSIMD",
-        "solveLUMatViewCheckedSIMD",
-        "factorLUMatViewCheckedSIMD",
-        "solveLUFactoredMatViewCheckedSIMD"
-      ],
-      "src/mojo/mappedndarraytype.mojo": [
-        "MappedNDArray",
-        "deinit"
-      ],
-      "src/mojo/matops.mojo": [
-        "mulVecMatView",
-        "mulMatMatView",
-        "mulVecMat",
-        "mulMatMat",
-        "maxAbsMat",
-        "frobeniusNormMat",
-        "allFiniteMat",
-        "maxAbsMatView",
-        "frobeniusNormMatView",
-        "allFiniteMatView",
-        "outerMatView",
-        "outerAddMatView",
-        "outerMat",
-        "outerAddMat"
-      ],
-      "src/mojo/matops_simd.mojo": [
-        "mulMatSIMD",
-        "mulMatMatViewSIMD",
-        "mulMatMatSIMD",
-        "mulVecMatViewSIMD",
-        "mulVecMatSIMD",
-        "transposeSIMD",
-        "transposeMatViewSIMD",
-        "transposeMatSIMD",
-        "outerMatViewSIMD",
-        "outerAddMatViewSIMD",
-        "outerMatSIMD",
-        "outerAddMatSIMD",
-        "maxAbsMatViewSIMD",
-        "maxAbsMatSIMD",
-        "allFiniteMatViewSIMD",
-        "allFiniteMatSIMD",
-        "frobeniusNormMatViewSIMD",
-        "frobeniusNormMatSIMD",
-        "addMatViewSIMD",
-        "addMatSIMD",
-        "subMatViewSIMD",
-        "subMatSIMD",
-        "mulElemWiseMatViewSIMD",
-        "mulElemWiseMatSIMD",
-        "divElemWiseMatViewSIMD",
-        "divElemWiseMatSIMD",
-        "mulScalMatViewSIMD",
-        "mulScalMatSIMD",
-        "fillMatViewSIMD",
-        "traceMatViewSIMD",
-        "traceMatSIMD"
-      ],
-      "src/mojo/mattype.mojo": [
-        "Mat",
-        "__init__",
-        "initZeros",
-        "initFill",
-        "initIdentity",
-        "get",
-        "set",
-        "transpose",
-        "trace",
-        "add",
-        "sub",
-        "initOnes",
-        "initDiag",
-        "mulScal",
-        "getRowVec",
-        "getColVec",
-        "getSubMat",
-        "insertRowVec",
-        "insertColVec",
-        "insertSubMat",
-        "mulVec",
-        "mulMatRect",
-        "mulMat",
-        "initSlice",
-        "initRows",
-        "matPrint"
-      ],
-      "src/mojo/matviewops.mojo": [
-        "MatViewOps",
-        "add",
-        "sub",
-        "mulElemWise",
-        "divElemWise",
-        "mulScal",
-        "mul",
-        "mulSquare",
-        "mulVec"
-      ],
-      "src/mojo/matviewtype.mojo": [
-        "MatView",
-        "__init__",
-        "init",
-        "initAlloc",
-        "get",
-        "set",
-        "fill",
-        "trace",
-        "transpose",
-        "addInPlace",
-        "subInPlace",
-        "mulInPlace",
-        "divInPlace",
-        "mulScalInPlace",
-        "identity",
-        "fillDiag",
-        "flatIndex",
-        "rowBase",
-        "getFlat",
-        "setFlat",
-        "minByRow",
-        "maxByRow",
-        "matPrint",
-        "transposeSquare",
-        "getSlice"
-      ],
-      "src/mojo/ndarrayops.mojo": [
-        "NDArrayOps",
-        "add",
-        "sub",
-        "mulElemWise",
-        "divElemWise",
-        "extractMat"
-      ],
-      "src/mojo/ndarrayops_simd.mojo": [
-        "addNDArraySIMD",
-        "subNDArraySIMD",
-        "mulElemWiseNDArraySIMD",
-        "divElemWiseNDArraySIMD",
-        "fillNDArraySIMD",
-        "mulScalNDArraySIMD"
-      ],
-      "src/mojo/ndarraytype.mojo": [
-        "NDArray",
-        "__init__",
-        "init",
-        "getFlatIdx",
-        "get",
-        "set",
-        "getFlat",
-        "setFlat",
-        "calcFlatStride",
-        "planeBase",
-        "subBase2",
-        "offset2",
-        "offset3",
-        "offset4",
-        "getPlaneSlice",
-        "getSlice",
-        "fixedPrefixView",
-        "initFlat",
-        "deinit",
-        "dupe",
-        "fill",
-        "mulScalInPlace",
-        "addInPlace",
-        "subInPlace",
-        "mulInPlace",
-        "divInPlace",
-        "matchArrayDims"
-      ],
-      "src/mojo/rowops.mojo": [
-        "swapRowsMatView",
-        "scaleRowMatView",
-        "addScaledRowMatView",
-        "swapRowsMat",
-        "scaleRowMat",
-        "addScaledRowMat",
-        "applyPermutationVec",
-        "applyPermutationVecView"
-      ],
-      "src/mojo/rowops_simd.mojo": [
-        "rowOpSIMD",
-        "swapRowsMatViewSIMD",
-        "swapRowsMatSIMD",
-        "scaleRowMatViewSIMD",
-        "scaleRowMatSIMD",
-        "addScaledRowMatViewSIMD",
-        "addScaledRowMatSIMD",
-        "subtractScaledRowMatViewSIMD",
-        "applyPermutationVecSIMD",
-        "applyPermutationVecViewSIMD"
-      ],
-      "src/mojo/sliceops.mojo": [
-        "dot",
-        "normL1",
-        "normL2",
-        "normL2Square",
-        "sum",
-        "mean",
-        "min",
-        "max",
-        "add",
-        "addChecked",
-        "sub",
-        "subChecked",
-        "mul",
-        "mulChecked",
-        "div",
-        "divChecked",
-        "exp",
-        "apply",
-        "rangeLen",
-        "slicePrint",
-        "norm",
-        "vecLen",
-        "mulScal",
-        "mulScalChecked"
-      ],
-      "src/mojo/sliceops_simd.mojo": [
-        "dotSIMD",
-        "sumSIMD",
-        "meanSIMD",
-        "normL1SIMD",
-        "normL2SquareSIMD",
-        "normL2SIMD",
-        "maxAbsSIMD",
-        "allFiniteSIMD",
-        "extremaSIMD",
-        "minSIMD",
-        "maxSIMD",
-        "binarySIMD",
-        "addSIMD",
-        "addCheckedSIMD",
-        "subSIMD",
-        "subCheckedSIMD",
-        "mulSIMD",
-        "mulCheckedSIMD",
-        "divSIMD",
-        "divCheckedSIMD",
-        "mulScalSIMD",
-        "mulScalCheckedSIMD",
-        "fillSIMD",
-        "axpySIMD",
-        "swapSIMD",
-        "subtractProductsSIMD",
-        "axpyInPlaceSIMD",
-        "mulScalInPlaceSIMD",
-        "divScalSIMD",
-        "subtractStridedProductsSIMD"
-      ],
-      "src/mojo/smallmatops.mojo": [
-        "Mat22Ops",
-        "adj",
-        "det",
-        "inv",
-        "invChecked",
-        "Mat33Ops",
-        "det",
-        "inv",
-        "invChecked",
-        "Mat44Ops",
-        "det",
-        "inv",
-        "invChecked",
-        "insertMat22",
-        "mulVec3"
-      ],
-      "src/mojo/smallmatops_simd.mojo": [
-        "cofactorsSIMD",
-        "detMatSIMD",
-        "inverseSIMD",
-        "invMatSIMD",
-        "invMatCheckedSIMD"
-      ],
-      "src/mojo/valueindex.mojo": [
-        "ValIdx"
-      ],
-      "src/mojo/vecops.mojo": [
-        "dotVec",
-        "normL1Vec",
-        "normL2Vec",
-        "normL2SquareVec",
-        "maxAbsVec",
-        "allFiniteVec",
-        "axpyVec",
-        "dotVecView",
-        "normL1VecView",
-        "normL2VecView",
-        "normL2SquareVecView",
-        "maxAbsVecView",
-        "allFiniteVecView",
-        "axpyVecView"
-      ],
-      "src/mojo/vecops_simd.mojo": [
-        "dotVecSIMD",
-        "dotVecViewSIMD",
-        "normL1VecSIMD",
-        "normL1VecViewSIMD",
-        "normL2VecSIMD",
-        "normL2VecViewSIMD",
-        "normL2SquareVecSIMD",
-        "normL2SquareVecViewSIMD",
-        "maxAbsVecSIMD",
-        "maxAbsVecViewSIMD",
-        "allFiniteVecSIMD",
-        "allFiniteVecViewSIMD",
-        "sumVecSIMD",
-        "sumVecViewSIMD",
-        "meanVecSIMD",
-        "meanVecViewSIMD",
-        "minVecSIMD",
-        "minVecViewSIMD",
-        "maxVecSIMD",
-        "maxVecViewSIMD",
-        "addVecSIMD",
-        "addVecViewSIMD",
-        "subVecSIMD",
-        "subVecViewSIMD",
-        "mulVecSIMD",
-        "mulVecViewSIMD",
-        "divVecSIMD",
-        "divVecViewSIMD",
-        "axpyVecSIMD",
-        "axpyVecViewSIMD",
-        "mulScalVecSIMD",
-        "mulScalVecViewSIMD",
-        "dotBatchSIMD"
-      ],
-      "src/mojo/vectype.mojo": [
-        "Vec",
-        "__init__",
-        "initFill",
-        "initZeros",
-        "initOnes",
-        "get",
-        "set",
-        "dot",
-        "normL1",
-        "normL2Square",
-        "normL2",
-        "sum",
-        "mean",
-        "min",
-        "max",
-        "add",
-        "sub",
-        "mulScal",
-        "norm",
-        "squaredNorm",
-        "vecLen",
-        "initSlice",
-        "x",
-        "y",
-        "z",
-        "w",
-        "apply",
-        "vecPrint",
-        "Vec3Ops",
-        "cross",
-        "initVec2",
-        "initVec3",
-        "Vec3SliceOps",
-        "max",
-        "min"
-      ],
-      "src/mojo/vecviewtype.mojo": [
-        "VecView",
-        "__init__",
-        "init",
-        "get",
-        "set",
-        "fill",
-        "dot",
-        "normL1",
-        "normL2Square",
-        "normL2",
-        "sum",
-        "mean",
-        "min",
-        "max",
-        "addInPlace",
-        "subInPlace",
-        "mulInPlace",
-        "divInPlace",
-        "mulScalInPlace",
-        "norm",
-        "squaredNorm",
-        "vecLen",
-        "applyInPlace",
-        "vecPrint"
-      ]
     }
   },
-  "compatibility_policy": "Historical Zig aliases and convenience namespaces retained; canonical parity is audited independently.",
-  "coverage_policy": "Every canonical operation must exist in both languages and have shared numerical cases; no absent backend counts as passing.",
+  "compatibility_policy": "Historical Zig aliases and convenience namespaces retained; canonical operations are audited independently.",
+  "coverage_policy": "Every canonical operation must exist in Zig and have shared numerical cases.",
   "numeric_domains": {
     "f32": "canonical",
     "f64": "canonical",
