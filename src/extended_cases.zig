@@ -1,18 +1,31 @@
+// --------------------------------------------------------------------------------------
+// Lagomath: Lightweight Matrix and Vector Mathematics for Rabbits
+//
+// Copyright (c) 2025-2026 scepticalrabbit (Lloyd Fletcher)
+// Licensed under the MIT License (see LICENSE file for details)
+//
+// Authors: scepticalrabbit (Lloyd Fletcher)
+// --------------------------------------------------------------------------------------
+
 //! Execution adapters for shared method/property cases. No numerical truth here.
 const std = @import("std");
 const lm = @import("root.zig");
 const alloc = std.heap.page_allocator;
+
 fn eq(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
 }
+
 fn copy(comptime T: type, a: []const T) ![]T {
     return alloc.dupe(T, a);
 }
+
 fn scalar(comptime T: type, a: T) ![]T {
     const out = try alloc.alloc(T, 1);
     out[0] = a;
     return out;
 }
+
 fn vector(comptime N: usize, comptime T: type, c: anytype, a: []T, b: []T) ![]T {
     var v = lm.Vec(N, T).initSlice(a);
     const op = c.operation;
@@ -27,6 +40,7 @@ fn vector(comptime N: usize, comptime T: type, c: anytype, a: []T, b: []T) ![]T 
     } else return error.UnknownOperation;
     return copy(T, &v.vec);
 }
+
 fn matrixFixed(comptime R: usize, comptime C: usize, comptime T: type, c: anytype, a: []T, b: []T) ![]T {
     var m = lm.Mat(R, C, T).initSlice(a);
     const op = c.operation;
@@ -77,6 +91,7 @@ fn matrixFixed(comptime R: usize, comptime C: usize, comptime T: type, c: anytyp
     } else return error.UnknownOperation;
     return copy(T, @as([*]const T, @ptrCast(&m.mat))[0 .. R * C]);
 }
+
 pub fn run(comptime T: type, c: anytype, a: []T, b: []T) ![]T {
     const op = c.operation;
     const shape = c.inputs.shape;
@@ -198,6 +213,7 @@ pub fn run(comptime T: type, c: anytype, a: []T, b: []T) ![]T {
     }
     return error.UnknownRepresentation;
 }
+
 fn ndarray(comptime T: type, c: anytype, a: []T, b: []T) ![]T {
     const op = c.operation;
     const shape = c.inputs.shape;
@@ -250,6 +266,7 @@ fn ndarray(comptime T: type, c: anytype, a: []T, b: []T) ![]T {
     }
     return copy(T, a);
 }
+
 fn solver(comptime T: type, c: anytype, a: []T, b: []T) ![]T {
     const n = c.inputs.shape[0];
     const op = c.operation;

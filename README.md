@@ -1,8 +1,8 @@
 # Lagomath
 
-CPU vector, matrix and small-system mathematics in Zig. For rabbits.
+Vector, matrix and small-system mathematics in Zig. For rabbits.
 
-The development API uses `Vec`, `Mat`, `VecView`, `MatView` and `NDArray`. Fixed-size values use inline storage; views borrow contiguous caller storage. Numerical kernels use caller-owned output/scratch and have no hidden heap allocation. Gaussian elimination, LU and Cholesky support factor reuse and global magnitude scaling. Explicit SIMD, GPU, NDView, QR and statistics are outside this milestone.
+The development API uses `Vec`, `Mat`, `VecView`, `MatView` and `NDArray`. Fixed-size values use inline storage; views borrow contiguous caller storage. Numerical kernels use caller-owned output/scratch and have no hidden heap allocation. Gaussian elimination, LU and Cholesky support factor reuse and global magnitude scaling. 
 
 Zig 0.17.1 is the verified compiler. Zig remains a source-only standard-library dependency: Python and the optional C library are not required by a Zig consumer. The verified C binary environment is Linux x86-64.
 
@@ -17,7 +17,7 @@ const length = v.normL2();
 
 Use `lm.vecops`, `lm.matops`, `lm.rowops` and `lm.linsolve` for operations, including the `Checked` suffix. All vector representations provide `normL1`, `normL2` and `normL2Square`.
 
-Standard kernels assert programmer preconditions and assume finite input. Standard solvers return legitimate numerical failures; `Checked` variants additionally validate input/storage contracts. The optional C ABI always validates its boundary arguments. See [mathematical contracts](docs/mathematical_conventions.md).
+Standard kernels assert programmer preconditions and assume finite input. Standard solvers return legitimate numerical failures; `Checked` variants additionally validate input/storage contracts. The optional C ABI always validates its boundary arguments. 
 
 ## Zig source dependency
 
@@ -80,6 +80,65 @@ zig build cabi -Doptimize=ReleaseFast
 .venv/bin/python benchmarks/python/run_benchmarks.py --label zig-current
 ```
 
-Use `--samples 2 --runs 2` for benchmark smoke runs. Raw runs and coverage reports remain machine-local under ignored build/ and benchmarks/results/. No explicit SIMD implementations are included; normal compiler auto-vectorisation is permitted. Performance measurements and experiment logs are machine-local and are not versioned.
+Use `--samples 2 --runs 2` for benchmark smoke runs. Raw runs and coverage reports remain machine-local under ignored build/ and benchmarks/results/. Performance measurements and raw JSONL/CSV logs are machine-local and are not versioned.
 
-See [implementation status](docs/implementation_status.md), [the C ABI](docs/cabi.md), [benchmark controls](docs/benchmarking.md), [architecture decisions](docs/architecture.md), and [the machine-readable API registry](docs/api_manifest.json). Universal binary distribution and Python wheels are not claimed.
+## Testing
+
+### Zig unit tests and examples (no Python required)
+
+```sh
+zig fmt --check src/ build.zig build.zig.zon examples/ integration/
+zig build test -Doptimize=Debug
+zig build test -Doptimize=ReleaseFast
+zig build test-verbose
+zig build run-example
+zig build examples
+(cd integration/consumer && zig build run -Doptimize=Debug)
+(cd integration/consumer && zig build run -Doptimize=ReleaseFast)
+```
+
+### Shared numerical fixtures, C ABI, and SIMD verification
+
+Set up the Python environment once with `uv sync --locked`, then run:
+
+```sh
+.venv/bin/python tests/python/validate_cases.py
+.venv/bin/python tools/audit_api.py --check
+.venv/bin/python -m pytest -q tests/python
+.venv/bin/python tools/check_source_package.py
+.venv/bin/python tools/inspect_cabi.py
+```
+
+`pytest` runs the frozen JSON numerical corpus in Zig `Debug` and `ReleaseFast`, C ABI tests in both build modes, precondition assertion contract tests, explicit SIMD verification (`tools/run_simd_cases.py`), and statistical helper tests.
+
+## Performance Benchmarks
+
+### Scalar benchmark suite
+
+Run a quick smoke check:
+
+```sh
+.venv/bin/python benchmarks/python/run_benchmarks.py --label zig-smoke --samples 2 --runs 2
+```
+
+Run the full scalar suite (add `--include-slow` for 512/1024 matrix sizes, and `--cpu native` for host-specific tuning):
+
+```sh
+.venv/bin/python benchmarks/python/run_benchmarks.py --label zig-scalar --cpu native --include-slow
+```
+
+### SIMD A/B benchmarks and performance reports
+
+To benchmark scalar/auto-vectorised Zig against explicit 256-bit or 512-bit SIMD kernels using a shared timing schedule and regenerate the reports in `dev/perf_simd_256.md` and `dev/perf_simd_512.md`:
+
+```sh
+# 256-bit SIMD
+.venv/bin/python tools/run_simd_benchmarks.py --label-prefix zig-simd-256 --simd-bits 256 --samples 10 --target-ms 10 --include-slow
+.venv/bin/python tools/analyze_simd_performance.py --prefix zig-simd-256 --bits 256
+
+# 512-bit (AVX-512) SIMD
+.venv/bin/python tools/run_simd_benchmarks.py --label-prefix zig-simd-512 --simd-bits 512 --samples 10 --target-ms 10 --include-slow
+.venv/bin/python tools/analyze_simd_performance.py --prefix zig-simd-512 --bits 512
+```
+
+Raw JSONL timings, per-case CSVs, and summary JSON artifacts are written under gitignored `benchmarks/results/`.

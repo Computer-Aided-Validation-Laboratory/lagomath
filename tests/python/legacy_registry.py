@@ -1,3 +1,12 @@
+# -----------------------------------------------------------------------------
+# Lagomath: Lightweight Matrix and Vector Mathematics for Rabbits
+#
+# Copyright (c) 2025-2026 scepticalrabbit (Lloyd Fletcher)
+# Licensed under the MIT License (see LICENSE file for details)
+#
+# Authors: scepticalrabbit (Lloyd Fletcher)
+# -----------------------------------------------------------------------------
+
 """Map the original named unit checks onto their shared execution cases."""
 import json
 from pathlib import Path

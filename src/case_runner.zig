@@ -1,10 +1,23 @@
+// --------------------------------------------------------------------------------------
+// Lagomath: Lightweight Matrix and Vector Mathematics for Rabbits
+//
+// Copyright (c) 2025-2026 scepticalrabbit (Lloyd Fletcher)
+// Licensed under the MIT License (see LICENSE file for details)
+//
+// Authors: scepticalrabbit (Lloyd Fletcher)
+// --------------------------------------------------------------------------------------
+
 const std = @import("std");
 const lm = @import("root.zig");
+
 const Inputs = struct { a: []std.json.Value, b: []std.json.Value = &.{}, x: []std.json.Value = &.{}, shape: []usize, index: []usize = &.{}, alpha: f64 = 0, mutate_index: usize = 0, mutate_value: f64 = 0, view_start: usize = 0, row_a: usize = 0, row_b: usize = 0 };
+
 const Case = struct { id: []const u8, suite: []const u8, operation: []const u8, dtype: []const u8, representation: []const u8, inputs: Inputs, expected: ?[]std.json.Value = null, expected_error: ?[]const u8 = null, tolerance: struct { atol: f64 = 0, rtol: f64 = 0 } = .{} };
+
 fn eq(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
 }
+
 fn values(comptime T: type, raw: anytype) ![]T {
     const out = try std.heap.page_allocator.alloc(T, raw.len);
     for (raw, out) |a, *b| {
@@ -19,11 +32,13 @@ fn values(comptime T: type, raw: anytype) ![]T {
     }
     return out;
 }
+
 fn scalar(comptime T: type, v: T) ![]T {
     const out = try std.heap.page_allocator.alloc(T, 1);
     out[0] = v;
     return out;
 }
+
 fn vectorFixed(comptime N: usize, comptime T: type, c: Case, a: []T, b: []T) ![]T {
     if (eq(c.operation, "valueCopy")) {
         const original = lm.Vec(N, T).initSlice(a);
@@ -50,6 +65,7 @@ fn vectorFixed(comptime N: usize, comptime T: type, c: Case, a: []T, b: []T) ![]
     const result = if (eq(op, "add")) v.add(w) else if (eq(op, "sub")) v.sub(w) else if (eq(op, "axpy")) lm.vecops.axpyVec(N, T, @floatCast(c.inputs.alpha), v, w) else return error.UnknownOperation;
     return values(T, &result.vec);
 }
+
 fn matrixFixed(comptime R: usize, comptime C: usize, comptime P: usize, comptime T: type, c: Case, a: []T, b: []T) ![]T {
     @setEvalBranchQuota(100000);
     const matrix = lm.Mat(R, C, T).initSlice(a);
@@ -114,6 +130,7 @@ fn matrixFixed(comptime R: usize, comptime C: usize, comptime P: usize, comptime
     } else return error.UnknownOperation;
     return out;
 }
+
 fn solveFixed(comptime N: usize, comptime T: type, c: Case, a: []T, b: []T) ![]T {
     const matrix = lm.Mat(N, N, T).initSlice(a);
     const rhs = lm.Vec(N, T).initSlice(b);
@@ -128,6 +145,7 @@ fn solveFixed(comptime N: usize, comptime T: type, c: Case, a: []T, b: []T) ![]T
     } else return error.UnknownOperation;
     return values(T, &result.vec);
 }
+
 fn run(comptime T: type, c: Case) ![]T {
     const a = try values(T, c.inputs.a);
     defer std.heap.page_allocator.free(a);
@@ -276,6 +294,7 @@ fn run(comptime T: type, c: Case) ![]T {
     }
     return error.UnknownSuite;
 }
+
 fn emit(comptime T: type, c: Case, quiet: bool) !void {
     const result = run(T, c) catch |err| {
         if (c.expected_error == null or !eq(c.expected_error.?, @errorName(err))) {
@@ -306,6 +325,7 @@ fn emit(comptime T: type, c: Case, quiet: bool) !void {
     }
     std.debug.print("]}}\n", .{});
 }
+
 pub fn main(init: std.process.Init) !void {
     const args = try init.minimal.args.toSlice(init.arena.allocator());
     var quiet = true;

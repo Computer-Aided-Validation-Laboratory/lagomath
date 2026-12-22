@@ -1,6 +1,16 @@
+// --------------------------------------------------------------------------------------
+// Lagomath: Lightweight Matrix and Vector Mathematics for Rabbits
+//
+// Copyright (c) 2025-2026 scepticalrabbit (Lloyd Fletcher)
+// Licensed under the MIT License (see LICENSE file for details)
+//
+// Authors: scepticalrabbit (Lloyd Fletcher)
+// --------------------------------------------------------------------------------------
+
 // Inputs sourced from shared numerical fixtures.
 const std = @import("std");
 const lm = @import("lagomath");
+
 pub fn main() !void {
     const a = lm.Mat(2, 2, f64).initSlice(&.{ -0.625, -0.5, -0.375, -0.25 });
     const b = lm.Vec(2, f64).initSlice(&.{ 0.0, 0.25 });

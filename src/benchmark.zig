@@ -1,17 +1,31 @@
+// --------------------------------------------------------------------------------------
+// Lagomath: Lightweight Matrix and Vector Mathematics for Rabbits
+//
+// Copyright (c) 2025-2026 scepticalrabbit (Lloyd Fletcher)
+// Licensed under the MIT License (see LICENSE file for details)
+//
+// Authors: scepticalrabbit (Lloyd Fletcher)
+// --------------------------------------------------------------------------------------
+
 const std = @import("std");
 const lm = @import("root.zig");
 var jsonl = false;
+
 const Timespec = extern struct { sec: isize, nsec: isize };
 extern "c" fn clock_gettime(c_int, *Timespec) c_int;
+
 fn now() u64 {
     var t: Timespec = undefined;
     std.debug.assert(clock_gettime(1, &t) == 0);
     return @as(u64, @intCast(t.sec)) * 1000000000 + @as(u64, @intCast(t.nsec));
 }
+
 const Case = struct { id: []const u8, operation: []const u8, dtype: []const u8, representation: []const u8, shape: []usize, warmup: usize, samples: usize, runs_per_sample: usize, expected_checksum: f64, input_family: []const u8 = "" };
+
 fn eq(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
 }
+
 fn kernel(comptime N: usize, comptime T: type, op: []const u8, a: *lm.Mat(N, N, T), b: *lm.Vec(N, T), out: *lm.Mat(N, N, T)) !T {
     @setEvalBranchQuota(100000);
     std.mem.doNotOptimizeAway(a);
@@ -78,6 +92,7 @@ fn kernel(comptime N: usize, comptime T: type, op: []const u8, a: *lm.Mat(N, N, 
     }
     return error.UnknownOperation;
 }
+
 fn fixed(comptime N: usize, comptime T: type, c: Case) !void {
     var a = lm.Mat(N, N, T).initFill(0.125);
     for (0..N) |i| a.set(i, i, @floatFromInt(N + 1));
@@ -158,6 +173,7 @@ fn fixed(comptime N: usize, comptime T: type, c: Case) !void {
         if (jsonl) std.debug.print("{{\"id\":\"{s}\",\"backend\":\"zig\",\"sample\":{d},\"ns\":{d},\"runs\":{d},\"checksum\":{d}}}\n", .{ c.id, s, elapsed, c.runs_per_sample, checksum });
     }
 }
+
 fn dynamic(comptime T: type, c: Case) !void {
     const batch = eq(c.operation, "dotBatch3");
     const count = c.shape[0] * (if (batch) @as(usize, 3) else 1);
@@ -198,6 +214,7 @@ fn dynamic(comptime T: type, c: Case) !void {
         if (sample > 0 and jsonl) std.debug.print("{{\"id\":\"{s}\",\"backend\":\"zig\",\"sample\":{d},\"ns\":{d},\"runs\":{d},\"checksum\":{d}}}\n", .{ c.id, sample - 1, elapsed, c.runs_per_sample, checksum });
     }
 }
+
 fn batchDotScalar(comptime T: type, a: []const T, b: []const T, out: []T) void {
     for (out, 0..) |*value, i| {
         var acc: T = 0;
@@ -205,6 +222,7 @@ fn batchDotScalar(comptime T: type, a: []const T, b: []const T, out: []T) void {
         value.* = acc;
     }
 }
+
 fn view(comptime T: type, c: Case) !void {
     const n = c.shape[0];
     const alloc = std.heap.page_allocator;
@@ -359,6 +377,7 @@ fn view(comptime T: type, c: Case) !void {
         if (sample > 0) if (jsonl) std.debug.print("{{\"id\":\"{s}\",\"backend\":\"zig\",\"sample\":{d},\"ns\":{d},\"runs\":{d},\"checksum\":{d}}}\n", .{ c.id, sample - 1, elapsed, c.runs_per_sample, checksum });
     }
 }
+
 fn ndarray(comptime T: type, c: Case) !void {
     const alloc = std.heap.page_allocator;
     var array = try lm.NDArray(T).initFlat(alloc, c.shape);
@@ -397,6 +416,7 @@ fn ndarray(comptime T: type, c: Case) !void {
         if (sample > 0) if (jsonl) std.debug.print("{{\"id\":\"{s}\",\"backend\":\"zig\",\"sample\":{d},\"ns\":{d},\"runs\":{d},\"checksum\":{d}}}\n", .{ c.id, sample - 1, elapsed, c.runs_per_sample, checksum });
     }
 }
+
 fn rectangular(comptime R: usize, comptime C: usize, comptime P: usize, comptime T: type, c: Case) !void {
     var a = lm.Mat(R, C, T).initOnes();
     var b = lm.Mat(C, P, T).initOnes();
@@ -443,6 +463,7 @@ fn rectangular(comptime R: usize, comptime C: usize, comptime P: usize, comptime
         if (sample > 0) if (jsonl) std.debug.print("{{\"id\":\"{s}\",\"backend\":\"zig\",\"sample\":{d},\"ns\":{d},\"runs\":{d},\"checksum\":{d}}}\n", .{ c.id, sample - 1, elapsed, c.runs_per_sample, checksum });
     }
 }
+
 fn rectangularView(comptime T: type, c: Case) !void {
     const r = c.shape[0];
     const k = c.shape[1];
@@ -476,6 +497,7 @@ fn rectangularView(comptime T: type, c: Case) !void {
         if (sample > 0 and jsonl) std.debug.print("{{\"id\":\"{s}\",\"backend\":\"zig\",\"sample\":{d},\"ns\":{d},\"runs\":{d},\"checksum\":{d}}}\n", .{ c.id, sample - 1, elapsed, c.runs_per_sample, checksum });
     }
 }
+
 fn dispatch(comptime T: type, c: Case) !void {
     if (eq(c.operation, "matmulRect") and eq(c.representation, "MatView")) return rectangularView(T, c);
     if (std.mem.endsWith(u8, c.operation, "Rect")) {
@@ -492,6 +514,7 @@ fn dispatch(comptime T: type, c: Case) !void {
     }
     return error.UnsupportedShape;
 }
+
 pub fn main(init: std.process.Init) !void {
     const args = try init.minimal.args.toSlice(init.arena.allocator());
     for (args[1..]) |arg| {

@@ -1,3 +1,12 @@
+// --------------------------------------------------------------------------------------
+// Lagomath: Lightweight Matrix and Vector Mathematics for Rabbits
+//
+// Copyright (c) 2025-2026 scepticalrabbit (Lloyd Fletcher)
+// Licensed under the MIT License (see LICENSE file for details)
+//
+// Authors: scepticalrabbit (Lloyd Fletcher)
+// --------------------------------------------------------------------------------------
+
 //! Opt-in f32/f64 SIMD. Unaligned full-width blocks and scalar tails never
 //! access outside a slice. Exact aliasing is supported for elementwise output;
 //! Partial input/output overlaps are unsupported; exact in-place aliases are supported.
@@ -5,16 +14,20 @@
 const std = @import("std");
 const scalar = @import("sliceops.zig");
 const assert = std.debug.assert;
+
 fn widthSIMD(comptime T: type) comptime_int {
     if (T != f32 and T != f64) @compileError("SIMD kernels require f32 or f64");
     return 32 / @sizeOf(T);
 }
+
 fn loadSIMD(comptime T: type, a: []const T, i: usize) @Vector(widthSIMD(T), T) {
     return a[i..][0..widthSIMD(T)].*;
 }
+
 fn storeSIMD(comptime T: type, a: []T, i: usize, v: @Vector(widthSIMD(T), T)) void {
     a[i..][0..widthSIMD(T)].* = v;
 }
+
 pub fn dotSIMD(comptime T: type, a: []const T, b: []const T) T {
     assert(a.len == b.len);
     const W = widthSIMD(T);
@@ -25,6 +38,7 @@ pub fn dotSIMD(comptime T: type, a: []const T, b: []const T) T {
     for (i..a.len) |j| result += a[j] * b[j];
     return result;
 }
+
 pub fn sumSIMD(comptime T: type, a: []const T) T {
     assert(a.len > 0);
     const W = widthSIMD(T);
@@ -35,9 +49,11 @@ pub fn sumSIMD(comptime T: type, a: []const T) T {
     for (a[i..]) |v| result += v;
     return result;
 }
+
 pub fn meanSIMD(comptime T: type, a: []const T) T {
     return sumSIMD(T, a) / @as(T, @floatFromInt(a.len));
 }
+
 pub fn normL1SIMD(comptime T: type, a: []const T) T {
     const W = widthSIMD(T);
     var acc: @Vector(W, T) = @splat(0);
@@ -47,12 +63,15 @@ pub fn normL1SIMD(comptime T: type, a: []const T) T {
     for (a[i..]) |v| result += @abs(v);
     return result;
 }
+
 pub fn normL2SquareSIMD(comptime T: type, a: []const T) T {
     return dotSIMD(T, a, a);
 }
+
 pub fn normL2SIMD(comptime T: type, a: []const T) T {
     return @sqrt(normL2SquareSIMD(T, a));
 }
+
 pub fn maxAbsSIMD(comptime T: type, a: []const T) T {
     assert(a.len > 0);
     if (std.math.isNan(a[0])) return @abs(a[0]);
@@ -64,6 +83,7 @@ pub fn maxAbsSIMD(comptime T: type, a: []const T) T {
     for (a[i..]) |v| result = @max(result, @abs(v));
     return result;
 }
+
 pub fn allFiniteSIMD(comptime T: type, a: []const T) bool {
     const W = widthSIMD(T);
     var i: usize = 0;
@@ -73,6 +93,7 @@ pub fn allFiniteSIMD(comptime T: type, a: []const T) bool {
     for (a[i..]) |v| if (!std.math.isFinite(v)) return false;
     return true;
 }
+
 fn extremaSIMD(comptime T: type, comptime maximum: bool, a: []const T) scalar.ValIdx(T) {
     assert(a.len > 0);
     const W = widthSIMD(T);
@@ -93,12 +114,15 @@ fn extremaSIMD(comptime T: type, comptime maximum: bool, a: []const T) scalar.Va
     };
     return result;
 }
+
 pub fn minSIMD(comptime T: type, a: []const T) scalar.ValIdx(T) {
     return extremaSIMD(T, false, a);
 }
+
 pub fn maxSIMD(comptime T: type, a: []const T) scalar.ValIdx(T) {
     return extremaSIMD(T, true, a);
 }
+
 fn binarySIMD(comptime T: type, comptime op: enum { add, sub, mul, div }, a: []const T, b: []const T, out: []T) void {
     assert(a.len == b.len and out.len == a.len);
     const W = widthSIMD(T);
@@ -120,18 +144,23 @@ fn binarySIMD(comptime T: type, comptime op: enum { add, sub, mul, div }, a: []c
         .div => a[j] / b[j],
     };
 }
+
 pub fn addSIMD(comptime T: type, a: []const T, b: []const T, out: []T) void {
     binarySIMD(T, .add, a, b, out);
 }
+
 pub fn subSIMD(comptime T: type, a: []const T, b: []const T, out: []T) void {
     binarySIMD(T, .sub, a, b, out);
 }
+
 pub fn mulSIMD(comptime T: type, a: []const T, b: []const T, out: []T) void {
     binarySIMD(T, .mul, a, b, out);
 }
+
 pub fn divSIMD(comptime T: type, a: []const T, b: []const T, out: []T) void {
     binarySIMD(T, .div, a, b, out);
 }
+
 pub fn mulScalSIMD(comptime T: type, a: []const T, alpha: T, out: []T) void {
     assert(a.len == out.len);
     const W = widthSIMD(T);
@@ -140,6 +169,7 @@ pub fn mulScalSIMD(comptime T: type, a: []const T, alpha: T, out: []T) void {
     while (a.len - i >= W) : (i += W) storeSIMD(T, out, i, loadSIMD(T, a, i) * v);
     for (i..a.len) |j| out[j] = a[j] * alpha;
 }
+
 pub fn fillSIMD(comptime T: type, a: []T, value: T) void {
     const W = widthSIMD(T);
     const v: @Vector(W, T) = @splat(value);
@@ -147,6 +177,7 @@ pub fn fillSIMD(comptime T: type, a: []T, value: T) void {
     while (a.len - i >= W) : (i += W) storeSIMD(T, a, i, v);
     @memset(a[i..], value);
 }
+
 pub fn axpySIMD(comptime T: type, alpha: T, a: []const T, b: []const T, out: []T) void {
     assert(a.len == b.len and out.len == a.len);
     const W = widthSIMD(T);
@@ -155,6 +186,7 @@ pub fn axpySIMD(comptime T: type, alpha: T, a: []const T, b: []const T, out: []T
     while (a.len - i >= W) : (i += W) storeSIMD(T, out, i, v * loadSIMD(T, a, i) + loadSIMD(T, b, i));
     for (i..a.len) |j| out[j] = alpha * a[j] + b[j];
 }
+
 pub fn swapSIMD(comptime T: type, a: []T, b: []T) void {
     assert(a.len == b.len);
     const W = widthSIMD(T);
@@ -167,6 +199,7 @@ pub fn swapSIMD(comptime T: type, a: []T, b: []T) void {
     }
     for (i..a.len) |j| std.mem.swap(T, &a[j], &b[j]);
 }
+
 // Products are vectorised; subtraction order matches the scalar solver exactly.
 pub fn subtractProductsSIMD(comptime T: type, initial: T, a: []const T, b: []const T, divisor: T) T {
     assert(a.len == b.len);
@@ -181,26 +214,32 @@ pub fn subtractProductsSIMD(comptime T: type, initial: T, a: []const T, b: []con
     for (i..a.len) |j| result -= (a[j] / divisor) * b[j];
     return result;
 }
+
 pub fn addCheckedSIMD(comptime T: type, a: []const T, b: []const T, out: []T) scalar.SliceError!void {
     if (a.len != b.len or out.len != a.len) return error.LengthMismatch;
     addSIMD(T, a, b, out);
 }
+
 pub fn subCheckedSIMD(comptime T: type, a: []const T, b: []const T, out: []T) scalar.SliceError!void {
     if (a.len != b.len or out.len != a.len) return error.LengthMismatch;
     subSIMD(T, a, b, out);
 }
+
 pub fn mulCheckedSIMD(comptime T: type, a: []const T, b: []const T, out: []T) scalar.SliceError!void {
     if (a.len != b.len or out.len != a.len) return error.LengthMismatch;
     mulSIMD(T, a, b, out);
 }
+
 pub fn divCheckedSIMD(comptime T: type, a: []const T, b: []const T, out: []T) scalar.SliceError!void {
     if (a.len != b.len or out.len != a.len) return error.LengthMismatch;
     divSIMD(T, a, b, out);
 }
+
 pub fn mulScalCheckedSIMD(comptime T: type, a: []const T, alpha: T, out: []T) scalar.SliceError!void {
     if (a.len != out.len) return error.LengthMismatch;
     mulScalSIMD(T, a, alpha, out);
 }
+
 pub fn divScalSIMD(comptime T: type, a: []const T, scale: T, out: []T) void {
     assert(a.len == out.len);
     const W = widthSIMD(T);
@@ -209,6 +248,7 @@ pub fn divScalSIMD(comptime T: type, a: []const T, scale: T, out: []T) void {
     while (a.len - i >= W) : (i += W) storeSIMD(T, out, i, loadSIMD(T, a, i) / v);
     for (i..a.len) |j| out[j] = a[j] / scale;
 }
+
 pub fn subtractScaledSIMD(comptime T: type, a: []const T, scale: T, out: []T) void {
     assert(a.len == out.len);
     const W = widthSIMD(T);
@@ -217,6 +257,7 @@ pub fn subtractScaledSIMD(comptime T: type, a: []const T, scale: T, out: []T) vo
     while (a.len - i >= W) : (i += W) storeSIMD(T, out, i, loadSIMD(T, out, i) - v * loadSIMD(T, a, i));
     for (i..a.len) |j| out[j] -= scale * a[j];
 }
+
 pub fn subtractStridedProductsSIMD(comptime T: type, initial: T, a: []const T, stride: usize, b: []const T) T {
     const W = widthSIMD(T);
     var result = initial;

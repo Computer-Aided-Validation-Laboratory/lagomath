@@ -1,8 +1,18 @@
+// --------------------------------------------------------------------------------------
+// Lagomath: Lightweight Matrix and Vector Mathematics for Rabbits
+//
+// Copyright (c) 2025-2026 scepticalrabbit (Lloyd Fletcher)
+// Licensed under the MIT License (see LICENSE file for details)
+//
+// Authors: scepticalrabbit (Lloyd Fletcher)
+// --------------------------------------------------------------------------------------
+
 const std = @import("std");
 const m = @import("mattype.zig").Mat;
 const v = @import("vectype.zig").Vec;
 const so = @import("linsolve_simd.zig");
 const mm = @import("matops_simd.zig");
+
 test "SIMD solvers match an analytic SPD solution" {
     var a = m(9, 9, f64).initFill(0.125);
     for (0..9) |i| a.set(i, i, 10);
@@ -20,6 +30,7 @@ test "SIMD solvers match an analytic SPD solution" {
 
 const core = @import("sliceops_simd.zig");
 const plain = @import("sliceops.zig");
+
 test "SIMD unaligned blocks tails in-place and sentinels" {
     inline for (.{ f32, f64 }) |T| {
         for ([_]usize{ 0, 1, 3, 4, 5, 7, 8, 9, 15, 16, 17, 31, 32, 33, 63 }) |n| {
@@ -74,6 +85,7 @@ test "SIMD unaligned blocks tails in-place and sentinels" {
         try std.testing.expectEqual(@as(usize, 0), core.maxSIMD(T, &nonfinite).idx);
     }
 }
+
 test "SIMD rectangular products and transpose preserve output guards" {
     inline for (.{ f32, f64 }) |T| {
         var a: [5 * 9]T = undefined;
@@ -106,6 +118,7 @@ test "SIMD rectangular products and transpose preserve output guards" {
         try std.testing.expectEqual(@as(T, 99), z[0]);
     }
 }
+
 test "SIMD NDArray arithmetic uses the existing backing-storage contract" {
     const NDArray = @import("ndarraytype.zig").NDArray;
     const ops = @import("ndarrayops_simd.zig");
@@ -132,6 +145,7 @@ test "SIMD NDArray arithmetic uses the existing backing-storage contract" {
         for (out) |value| try std.testing.expectEqual(@as(T, -6), value);
     }
 }
+
 test "SIMD across independent short vectors and permutation gathers" {
     const vectors = @import("vecops_simd.zig");
     const rows = @import("rowops_simd.zig");
@@ -154,6 +168,7 @@ test "SIMD across independent short vectors and permutation gathers" {
         for (gathered, 0..) |value, i| try std.testing.expectEqual(out[16 - i], value);
     }
 }
+
 test "SIMD matrix subviews preserve storage outside their bounds" {
     const View = @import("matviewtype.zig").MatView;
     inline for (.{ f32, f64 }) |T| {

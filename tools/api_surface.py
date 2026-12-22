@@ -1,3 +1,12 @@
+# -----------------------------------------------------------------------------
+# Lagomath: Lightweight Matrix and Vector Mathematics for Rabbits
+#
+# Copyright (c) 2025-2026 scepticalrabbit (Lloyd Fletcher)
+# Licensed under the MIT License (see LICENSE file for details)
+#
+# Authors: scepticalrabbit (Lloyd Fletcher)
+# -----------------------------------------------------------------------------
+
 """Explicit stable method contracts, including constructors and conveniences."""
 SURFACES={
 'Vec':('vectype',{'initFill':['fill'],'initOnes':['ones'],'initZeros':['zeros'],'initSlice':['valueCopy'],'get':['valueCopy'],'set':['valueCopy'],'x':['coordinates'],'y':['coordinates'],'z':['coordinates'],'w':['coordinates'],'add':['add'],'sub':['sub'],'mulScal':['scale'],'dot':['dot'],'normL1':['normL1'],'normL2':['normL2'],'normL2Square':['normL2Square'],'norm':['legacyNorms'],'squaredNorm':['legacyNorms'],'vecLen':['legacyNorms'],'max':['extremaIndices'],'min':['extremaIndices'],'sum':['sum'],'mean':['mean'],'apply':['applySqrt','applyAtan','applyExp'],'vecPrint':[]}),

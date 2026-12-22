@@ -1,3 +1,12 @@
+# -----------------------------------------------------------------------------
+# Lagomath: Lightweight Matrix and Vector Mathematics for Rabbits
+#
+# Copyright (c) 2025-2026 scepticalrabbit (Lloyd Fletcher)
+# Licensed under the MIT License (see LICENSE file for details)
+#
+# Authors: scepticalrabbit (Lloyd Fletcher)
+# -----------------------------------------------------------------------------
+
 """Re-exercise extracted historical inputs using independent numerical references.
 
 The archive is immutable migration provenance; it is never read from Zig source

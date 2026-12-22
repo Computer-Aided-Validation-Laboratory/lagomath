@@ -1,7 +1,11 @@
-// Lagomath: Lightweight Matrix and Vector Mathematics for Zig
+// --------------------------------------------------------------------------------------
+// Lagomath: Lightweight Matrix and Vector Mathematics for Rabbits
 //
 // Copyright (c) 2025-2026 scepticalrabbit (Lloyd Fletcher)
 // Licensed under the MIT License (see LICENSE file for details)
+//
+// Authors: scepticalrabbit (Lloyd Fletcher)
+// --------------------------------------------------------------------------------------
 
 const std = @import("std");
 const print = std.debug.print;
@@ -98,9 +102,11 @@ pub fn Vec(comptime elem_n: comptime_int, comptime T: type) type {
             for (self.vec) |xval| value += @abs(xval);
             return value;
         }
+
         pub fn normL2Square(self: *const Self) T {
             return self.dot(self.*);
         }
+
         pub fn normL2(self: *const Self) T {
             return @sqrt(self.normL2Square());
         }

@@ -1,3 +1,12 @@
+# -----------------------------------------------------------------------------
+# Lagomath: Lightweight Matrix and Vector Mathematics for Rabbits
+#
+# Copyright (c) 2025-2026 scepticalrabbit (Lloyd Fletcher)
+# Licensed under the MIT License (see LICENSE file for details)
+#
+# Authors: scepticalrabbit (Lloyd Fletcher)
+# -----------------------------------------------------------------------------
+
 """Compare matching workloads, writing details without flooding the console."""
 import argparse
 import json
