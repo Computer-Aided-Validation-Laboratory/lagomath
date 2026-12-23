@@ -8,7 +8,7 @@
 // --------------------------------------------------------------------------------------
 
 const std = @import("std");
-const lm = @import("root.zig");
+const lm = @import("lagomath.zig");
 
 const Inputs = struct { a: []std.json.Value, b: []std.json.Value = &.{}, x: []std.json.Value = &.{}, shape: []usize, index: []usize = &.{}, alpha: f64 = 0, mutate_index: usize = 0, mutate_value: f64 = 0, view_start: usize = 0, row_a: usize = 0, row_b: usize = 0 };
 

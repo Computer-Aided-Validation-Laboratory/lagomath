@@ -89,8 +89,10 @@ pub const matops_simd = @import("matops_simd.zig");
 pub const rowops_simd = @import("rowops_simd.zig");
 pub const linsolve_simd = @import("linsolve_simd.zig");
 pub const smallmatops_simd = @import("smallmatops_simd.zig");
+pub const maths_simd = @import("maths_simd.zig");
 
 test {
+    _ = maths_simd;
     _ = @import("simd_tests.zig");
 }
 

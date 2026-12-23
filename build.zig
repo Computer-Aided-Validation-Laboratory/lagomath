@@ -13,8 +13,13 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
+    const library_source = b.option(
+        []const u8,
+        "library-source",
+        "Library root for isolated evaluation",
+    ) orelse "src/lagomath.zig";
     const lagomath = b.addModule("lagomath", .{
-        .root_source_file = b.path(b.option([]const u8, "library-source", "Library root for isolated evaluation") orelse "src/root.zig"),
+        .root_source_file = b.path(library_source),
         .target = target,
         .optimize = optimize,
     });
@@ -33,7 +38,7 @@ pub fn build(b: *std.Build) void {
         "test",
         "--dep",
         "shared_cases",
-        "-Mroot=src/root.zig",
+        "-Mroot=src/lagomath.zig",
         "-Mshared_cases=tests/cases/data.zig",
     });
     const verbose_test_step = b.step("test-verbose", "Run tests with per-test output");

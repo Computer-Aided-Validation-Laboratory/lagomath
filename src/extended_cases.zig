@@ -9,7 +9,7 @@
 
 //! Execution adapters for shared method/property cases. No numerical truth here.
 const std = @import("std");
-const lm = @import("root.zig");
+const lm = @import("lagomath.zig");
 const alloc = std.heap.page_allocator;
 
 fn eq(a: []const u8, b: []const u8) bool {

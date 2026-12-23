@@ -34,7 +34,10 @@ def supported_case(case):
 
 def transform(source,language,*,benchmark=False,locality=False):
     if language=='zig':
-        source=source.replace('@import("root.zig")','@import("lagomath")')
+        source = source.replace(
+            '@import("lagomath.zig")',
+            '@import("lagomath")',
+        )
         # Extended/metadata fixtures are outside this numerical adapter.
         source=source.replace('@import("extended_cases.zig").run(T, c, a, b)','error.UnsupportedSIMDCase')
     # Statically bind the canonical dispatch calls to explicit SIMD symbols.
