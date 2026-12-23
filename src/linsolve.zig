@@ -20,6 +20,8 @@ pub const SolveError = error{
     SingularMatrix,
     NotPositiveDefinite,
     NonFiniteInput,
+    NoConvergence,
+    Overflow,
 };
 
 pub const gauss = @import("gauss.zig");
@@ -27,6 +29,13 @@ pub const lu = @import("lu.zig");
 pub const cholesky = @import("cholesky.zig");
 
 // Public solver re-exports
+const eigen = @import("eigen.zig");
+pub const SymEigenStack = eigen.SymEigenStack;
+pub const eigenSymStack = eigen.eigenSymStack;
+pub const eigenValuesSymStack = eigen.eigenValuesSymStack;
+pub const solveLeastSquaresColPivQR = @import("qr.zig").solveLeastSquaresColPivQR;
+pub const smallestRightSingularVecStack = @import("svd.zig").smallestRightSingularVecStack;
+
 pub const solveGaussStack = gauss.solveStack;
 pub const solveGaussSlice = gauss.solveSlice;
 
@@ -47,6 +56,7 @@ pub const solveCholeskyStack = cholesky.solveCholeskyStack;
 pub const solveCholeskySlice = cholesky.solveCholeskySlice;
 
 test {
+    _ = @import("decomposition_tests.zig");
     _ = gauss;
     _ = lu;
     _ = cholesky;
