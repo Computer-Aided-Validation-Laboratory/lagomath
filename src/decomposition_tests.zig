@@ -329,3 +329,85 @@ test "DIC diagonal spectra, repeated values and unrepresentable outputs" {
         try expect(x.mat[0][0] == 1);
     }
 }
+
+test "DIC shifted QL dense indefinite and split spectra" {
+    var random = std.Random.DefaultPrng.init(0x5117);
+    inline for (.{ f32, f64 }) |T| inline for (.{ 3, 4, 6, 9, 12 }) |n| {
+        const M = Mat(n, n, T);
+        for (0..16) |sample| {
+            var a = M.initZeros();
+            for (0..n) |i| for (i..n) |j| {
+                const x = if (sample == 0 and i < n / 2 and j >= n / 2) 0 else random.random().float(T) - 0.5;
+                a.mat[i][j] = x;
+                a.mat[j][i] = x;
+            };
+            try checkEigen(n, T, a);
+        }
+        var repeated = M.initFill(1);
+        for (0..n) |i| repeated.mat[i][i] = 2;
+        try checkEigen(n, T, repeated);
+    };
+}
+
+test "DIC scaled pivoting, LU reuse and Cholesky fallback" {
+    inline for (.{ f32, f64 }) |T| {
+        const M = Mat(3, 3, T);
+        const V = Vec(3, T);
+        for ([_]T{ 1e-30, 1, 1e30 }) |s| {
+            const a = M.initRows(.{ .{ 0, s, 0 }, .{ 0, 0, 2 * s }, .{ 3 * s, 0, 0 } });
+            const b = V{ .vec = .{ 2 * s, -2 * s, 3 * s } };
+            const f = try solve.factorLUStack(3, T, a);
+            const spd = M.initRows(.{ .{ 3 * s, 0, 0 }, .{ 0, s, 0 }, .{ 0, 0, 2 * s } });
+            for ([_]V{ try solve.solveLUStack(3, T, a, b), try solve.solveLUFactoredStack(3, T, f, b), try solve.solveGaussStack(3, T, a, b), try solve.solveCholeskyStack(3, T, spd, .{ .vec = .{ 3 * s, 2 * s, -2 * s } }) }) |v| {
+                for (v.vec, [_]T{ 1, 2, -1 }) |actual, want| try near(want, actual, 8 * std.math.floatEps(T));
+            }
+            try fails(error.NotPositiveDefinite, solve.solveCholeskyStack(3, T, M.initFill(s), b));
+        }
+    }
+}
+
+test "DIC four by four cofactor inverse with nonsymmetric data" {
+    const ops = @import("mattype.zig").Mat44Ops;
+    inline for (.{ f32, f64 }) |T| {
+        const M = Mat(4, 4, T);
+        const a = M.initRows(.{ .{ -2, 3, 1, 2 }, .{ 1, 0, -1, 3 }, .{ 2, 1, 0, 3 }, .{ 0, 1, -2, -1 } });
+        const inv = try ops.invChecked(T, a, 0);
+        for ([_]M{ a.mulMat(inv), inv.mulMat(a) }) |product| {
+            for (0..4) |i| for (0..4) |j| {
+                try near(@as(T, if (i == j) 1 else 0), product.mat[i][j], 32 * std.math.floatEps(T));
+            };
+        }
+    }
+}
+
+test "DIC wide null vectors with dependent rows and zero columns" {
+    inline for (.{ f32, f64 }) |T| {
+        const M = Mat(2, 4, T);
+        for ([_]M{ M.initRows(.{ .{ 1, 2, -1, 3 }, .{ 2, 4, -2, 6 } }), M.initRows(.{ .{ 1, 0, 2, 3 }, .{ 3, 0, 1, -1 } }) }) |a| {
+            const v = try solve.smallestRightSingularVecStack(2, 4, T, a);
+            const residual = a.mulVec(v);
+            for (residual.vec) |x| try near(@as(T, 0), x, tolerance(T));
+            var norm: T = 0;
+            for (v.vec) |x| norm += x * x;
+            try near(@as(T, 1), norm, tolerance(T));
+        }
+    }
+}
+
+test "DIC pivoted solves keep large finite right hand sides in range" {
+    const a = Mat(2, 2, f64).initRows(.{ .{ 2, 0 }, .{ -2, 4 } });
+    const b = Vec(2, f64).initFill(1e308);
+    const f = try solve.factorLUStack(2, f64, a);
+    for ([_]Vec(2, f64){ try solve.solveLUStack(2, f64, a, b), try solve.solveLUFactoredStack(2, f64, f, b), try solve.solveGaussStack(2, f64, a, b) }) |v| {
+        for (v.vec) |x| {
+            try expect(std.math.isFinite(x));
+            try std.testing.expectApproxEqRel(@as(f64, 5e307), x, 2 * std.math.floatEps(f64));
+        }
+    }
+}
+
+test "DIC integer determinant remains exact" {
+    const ops = @import("mattype.zig").Mat44Ops;
+    const m = Mat(4, 4, i32).initRows(.{ .{ 0, 3, 0, 0 }, .{ 2, 0, 0, 0 }, .{ 0, 0, 5, 0 }, .{ 0, 0, 0, 7 } });
+    try std.testing.expectEqual(@as(i32, -210), ops.det(i32, m));
+}

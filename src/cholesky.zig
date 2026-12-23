@@ -85,12 +85,23 @@ pub fn solveCholeskyFactoredStack(
         if (chol.lower.get(i, i) <= 0) return error.NotPositiveDefinite;
     }
 
+    if (N == 2 and chol.lower.mat[0][0] >= std.math.floatMin(T) and chol.lower.mat[1][1] >= std.math.floatMin(T)) {
+        // Both substitutions use the same two diagonal reciprocals.
+        const r0 = 1 / chol.lower.mat[0][0];
+        const r1 = 1 / chol.lower.mat[1][1];
+        const off = chol.lower.mat[1][0];
+        const y0 = b.vec[0] * r0;
+        const y1 = @mulAdd(T, -off, y0, b.vec[1]) * r1;
+        const x1 = y1 * r1;
+        const x0 = @mulAdd(T, -off, x1, y0) * r0;
+        return .{ .vec = .{ x0, x1 } };
+    }
     // Forward substitution: L y = b
     var y_vec: Vec(N, T) = undefined;
     for (0..N) |ii| {
         var sum = b.get(ii);
         for (0..ii) |jj| {
-            sum -= chol.lower.get(ii, jj) * y_vec.get(jj);
+            sum = @mulAdd(T, -chol.lower.get(ii, jj), y_vec.get(jj), sum);
         }
         y_vec.set(ii, sum / chol.lower.get(ii, ii));
     }
@@ -102,7 +113,7 @@ pub fn solveCholeskyFactoredStack(
         ii -= 1;
         var sum = y_vec.get(ii);
         for ((ii + 1)..N) |jj| {
-            sum -= chol.lower.get(jj, ii) * x_sol.get(jj);
+            sum = @mulAdd(T, -chol.lower.get(jj, ii), x_sol.get(jj), sum);
         }
         x_sol.set(ii, sum / chol.lower.get(ii, ii));
     }
@@ -124,6 +135,35 @@ pub fn solveCholeskyStack(
     a: Mat(N, N, T),
     b: Vec(N, T),
 ) SolveError!Vec(N, T) {
+    if (N <= 12) fast: {
+        const magnitude = matops.maxAbsStack(N, N, T, a);
+        if (magnitude >= @sqrt(std.math.floatMin(T)) and magnitude <= @sqrt(std.math.floatMax(T))) {
+            // Fuse forward substitution into the column updates. The diagonal
+            // holds reciprocal square roots for the reverse solve.
+            var lower = a.mat;
+            var x = b;
+            for (0..N) |i| {
+                const pivot = lower[i][i];
+                // Resolve borderline definiteness with the scaled factorisation.
+                if (!(pivot > std.math.floatEps(T) * magnitude) or !std.math.isFinite(pivot)) break :fast;
+                const inv = 1 / @sqrt(pivot);
+                lower[i][i] = inv;
+                x.vec[i] *= inv;
+                for (i + 1..N) |r| {
+                    lower[r][i] *= inv;
+                    const l = lower[r][i];
+                    x.vec[r] = @mulAdd(T, -l, x.vec[i], x.vec[r]);
+                    for (i + 1..r + 1) |j| lower[r][j] = @mulAdd(T, -l, lower[j][i], lower[r][j]);
+                }
+            }
+            inline for (0..N) |offset| {
+                const i = N - 1 - offset;
+                x.vec[i] *= lower[i][i];
+                inline for (0..i) |j| x.vec[j] = @mulAdd(T, -lower[i][j], x.vec[i], x.vec[j]);
+            }
+            return x;
+        }
+    }
     const chol = try factorCholeskyStack(N, T, a);
     return solveCholeskyFactoredStack(N, T, chol, b);
 }

@@ -63,7 +63,9 @@ def collect(case, data, lib, plan, args):
         if sum(values[:end]) >= floor:
             return dict(warmup_ns=values[:end], stable=stable, ns=values[end:end+args.samples],
                         retries=attempt, warmup_ms=sum(values[:end])*calls*group/1e6)
-        reserve *= 2
+        # A slow calibration can underestimate the number of warm-up batches.
+        # Size the retry from discarded timings without changing the time floor.
+        reserve = max(2 * reserve, math.ceil(1.5 * floor / median(values[:end])) + 12)
     raise RuntimeError(f"Warm-up duration too short for {case.name} {lib}")
 
 

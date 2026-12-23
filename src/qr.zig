@@ -17,8 +17,12 @@ fn scaleColumns(comptime N: usize, comptime T: type, m: usize, data: []T) [N]T {
     for (0..m) |i| for (0..N) |j| {
         scales[j] = @max(scales[j], @abs(data[i * N + j]));
     };
+    var divisors = scales;
+    for (&divisors) |*x| if (x.* == 0) {
+        x.* = 1;
+    };
     for (0..m) |i| for (0..N) |j| {
-        if (scales[j] != 0) data[i * N + j] /= scales[j];
+        data[i * N + j] /= divisors[j];
     };
     return scales;
 }
@@ -28,6 +32,38 @@ fn norm(comptime N: usize, comptime T: type, a: []const T, first: usize, col: us
     var i = first * N + col;
     while (i < a.len) : (i += N) sum += a[i] * a[i];
     return @sqrt(sum);
+}
+
+// A row pass accumulates all trailing projections before updating the panel.
+// The updated column norms feed the next pivot without a separate pass.
+fn panel(comptime N: usize, comptime K: usize, comptime T: type, comptime p: usize, m: usize, a: []T, b: []T, tau: T, lengths: *[N]T) void {
+    var dots: [N]T = undefined;
+    var rhs = b[p * K ..][0..K].*;
+    inline for (p + 1..N) |j| dots[j] = a[p * N + j];
+    for (p + 1..m) |i| {
+        const v = a[i * N + p];
+        inline for (p + 1..N) |j| dots[j] += v * a[i * N + j];
+        inline for (0..K) |k| rhs[k] += v * b[i * K + k];
+    }
+    inline for (p + 1..N) |j| {
+        dots[j] *= tau;
+        a[p * N + j] -= dots[j];
+        lengths[j] = 0;
+    }
+    inline for (0..K) |k| {
+        rhs[k] *= tau;
+        b[p * K + k] -= rhs[k];
+    }
+    for (p + 1..m) |i| {
+        const v = a[i * N + p];
+        inline for (p + 1..N) |j| {
+            const x = a[i * N + j] - v * dots[j];
+            a[i * N + j] = x;
+            lengths[j] += x * x;
+        }
+        inline for (0..K) |k| b[i * K + k] -= v * rhs[k];
+    }
+    inline for (p + 1..N) |j| lengths[j] = @sqrt(lengths[j]);
 }
 
 fn reflect(comptime N: usize, comptime K: usize, comptime T: type, m: usize, a: []const T, data: []T, p: usize, first: usize, tau: T) void {
@@ -56,17 +92,23 @@ pub fn solveLeastSquaresColPivQR(comptime N: usize, comptime K: usize, comptime 
     for (0..N) |j| {
         perm[j] = j;
         lengths[j] = norm(N, T, a_work, 0, j);
-        if (lengths[j] != 0) for (0..m) |i| {
-            a_work[i * N + j] /= lengths[j];
-        };
+        if (lengths[j] == 0) lengths[j] = 1;
     }
+    for (0..m) |i| for (0..N) |j| {
+        a_work[i * N + j] /= lengths[j];
+    };
+    const small = N <= 10 and K <= 4;
+    var trailing: [N]T = undefined;
+    if (small) for (0..N) |j| {
+        trailing[j] = norm(N, T, a_work, 0, j);
+    };
     var threshold: T = 0;
     for (0..@min(m, N)) |p| {
         var pivot = p;
         var best: T = 0;
         // Recompute trailing norms to avoid cancellation in norm downdates.
         for (p..N) |j| {
-            const length = norm(N, T, a_work, p, j);
+            const length = if (small) trailing[j] else norm(N, T, a_work, p, j);
             if (length > best) {
                 best = length;
                 pivot = j;
@@ -83,8 +125,15 @@ pub fn solveLeastSquaresColPivQR(comptime N: usize, comptime K: usize, comptime 
         for (p + 1..m) |i| a_work[i * N + p] /= head - beta;
         a_work[p * N + p] = beta;
         const tau = 1 - head / beta;
-        reflect(N, N, T, m, a_work, a_work, p, p + 1, tau);
-        reflect(N, K, T, m, a_work, b_work, p, 0, tau);
+        if (small) {
+            switch (p) {
+                inline 0...N - 1 => |column| panel(N, K, T, column, m, a_work, b_work, tau, &trailing),
+                else => unreachable,
+            }
+        } else {
+            reflect(N, N, T, m, a_work, a_work, p, p + 1, tau);
+            reflect(N, K, T, m, a_work, b_work, p, 0, tau);
+        }
     }
     if (m < N) return m;
 

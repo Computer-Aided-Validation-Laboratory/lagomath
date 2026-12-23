@@ -1,8 +1,10 @@
 """Run with python -m unittest discover -s benchmarks/eigen."""
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from analysis import analyse, holm, median_interval, sign_p, signed_rank_p
-from benchmark import split_samples
+from benchmark import collect, split_samples
 
 
 class PairedTests(unittest.TestCase):
@@ -49,6 +51,16 @@ class PairedTests(unittest.TestCase):
         self.assertLess(rows[1]["wilcoxon_p"], 0.01)
         self.assertGreater(rows[1]["wilcoxon_holm"], 0.01)
         self.assertEqual(rows[1]["star"], "")
+
+    def test_slow_pilot_does_not_lower_warmup_floor(self):
+        args = SimpleNamespace(samples=20, warmup_ms=10, warmup=12)
+        plan = dict(calls=64, group=1, estimated_ns=1_000_000)
+        with patch("benchmark.timings", side_effect=lambda *args: [200.0]*args[-1]):
+            result = collect(None, None, "lagomath", plan, args)
+        self.assertEqual(result["retries"], 1)
+        self.assertGreaterEqual(result["warmup_ms"], 10)
+        self.assertEqual(len(result["ns"]), 20)
+        self.assertTrue(result["stable"])
 
     def test_warmup_floor_and_stability(self):
         self.assertEqual(split_samples([1]*32, 12, 20, 12), (12, True))

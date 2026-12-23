@@ -27,12 +27,13 @@ pub fn mulVecStack(
     vec: Vec(N, T),
 ) Vec(M, T) {
     var result: Vec(M, T) = undefined;
-    inline for (0..M) |rr| {
-        var sum: T = 0;
-        inline for (0..N) |cc| {
-            sum += mat.get(rr, cc) * vec.get(cc);
-        }
-        result.set(rr, sum);
+    for (0..M) |r| {
+        const parts = if (N >= 8 and (T == f32 or T == f64)) 2 else 1;
+        var sums: [parts]T = @splat(0);
+        inline for (0..N) |c| sums[c % parts] += mat.mat[r][c] * vec.vec[c];
+        var total: T = 0;
+        inline for (sums) |x| total += x;
+        result.vec[r] = total;
     }
     return result;
 }
@@ -71,14 +72,10 @@ pub fn mulMatStack(
     rhs: Mat(N, P, T),
 ) Mat(M, P, T) {
     var result = Mat(M, P, T).initZeros();
-    inline for (0..M) |rr| {
-        inline for (0..P) |cc| {
-            var sum: T = 0;
-            inline for (0..N) |kk| {
-                sum += lhs.get(rr, kk) * rhs.get(kk, cc);
-            }
-            result.set(rr, cc, sum);
-        }
+    for (0..M) |r| {
+        inline for (0..N) |k| inline for (0..P) |c| {
+            result.mat[r][c] += lhs.mat[r][k] * rhs.mat[k][c];
+        };
     }
     return result;
 }
@@ -203,6 +200,19 @@ pub fn frobeniusNormStack(
     comptime T: type,
     mat: Mat(M, N, T),
 ) T {
+    if ((T == f32 or T == f64) and M * N >= 8) {
+        // Finite inputs. Allow reassociation only for the nonnegative
+        // sum of squares, keeping the square root in strict mode.
+        const square = blk: {
+            @setFloatMode(.optimized);
+            var total: T = 0;
+            inline for (0..M) |r| inline for (0..N) |c| {
+                total += mat.mat[r][c] * mat.mat[r][c];
+            };
+            break :blk total;
+        };
+        return @sqrt(square);
+    }
     var sum: T = 0;
     inline for (0..M) |rr| {
         inline for (0..N) |cc| {
@@ -237,6 +247,19 @@ pub fn maxAbsStack(
     mat: Mat(M, N, T),
 ) T {
     comptime assert(M > 0 and N > 0);
+    if (M >= 2 and N >= 2 and (T == f32 or T == f64)) {
+        // Independent column maxima shorten the dependency chain. Retain
+        // the original leading NaN rule for unchecked callers.
+        if (std.math.isNan(mat.mat[0][0])) return @abs(mat.mat[0][0]);
+        var maxima: [N]T = @splat(0);
+        inline for (0..M) |r| inline for (0..N) |c| {
+            const x = @abs(mat.mat[r][c]);
+            maxima[c] = if (x > maxima[c]) x else maxima[c];
+        };
+        var best: T = 0;
+        inline for (maxima) |x| best = if (x > best) x else best;
+        return best;
+    }
     var max_val: T = @abs(mat.mat[0][0]);
     inline for (0..M) |rr| {
         inline for (0..N) |cc| {
