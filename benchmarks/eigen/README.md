@@ -76,7 +76,7 @@ so their timing comparison includes algorithm differences.
 ```sh
 .venv/bin/python benchmarks/eigen/benchmark.py
 # Optional settings, using a logical CPU allowed by your environment
-.venv/bin/python benchmarks/eigen/benchmark.py --cpu 4 --rounds 4 --samples 7
+.venv/bin/python benchmarks/eigen/benchmark.py --cpu 4 --rounds 24 --samples 20
 ```
 
 Run parity first when validating a new build. The timing script runs independently.
@@ -84,23 +84,61 @@ It pins itself and its sequential child processes to one logical CPU, defaulting
 to the first allowed CPU. Eigen parallelism is disabled. The compiler can still
 vectorise native code and Eigen can use its normal vector instructions.
 
-Each round uses a deterministic input shared by both libraries and alternates
-which library runs first. Each process discards three warm-up batches and
-records seven batches by default. Each batch times 4096 ordinary operations,
-512 spectral operations or 64 QR fits with CLOCK_MONOTONIC. Compiler barriers
-keep inputs and complete results observable. Native timing excludes process
-startup, input generation, serialisation, scratch preparation and factorisation
-for reuse cases. Direct solves include factorisation. Each QR fit receives fresh
-row-major buffers prepared before timing. Normalisation, factorisation, rank
-checking, solution and coefficient rescaling are timed. Any internal work or
-allocation performed by a library call remains part of its cost.
+The default collects **24 paired rounds × 20 samples = 480 measured samples
+per library per case**. Each round uses one shared input seed and a new process
+for each library. Case order is shuffled across rounds and library order is
+randomised with balanced counts. Use an idle host to reduce scheduling noise.
 
-The table reports median nanoseconds per call across all measured batches.
-The ratio is Eigen time divided by Lagomath time. Values above one favour
-Lagomath. Category summaries use the geometric mean of per-case ratios,
-weighting each shape and precision equally. Very short kernels can be sensitive
-to loop overhead, CPU frequency and system load. Inspect samples and repeat
-close comparisons on an idle host.
+### Timing and warm-up
+
+Two untimed-for-analysis pilot runs calibrate calls per sample for each
+library and case, targeting 0.25 ms (`--batch-ms`). QR combines separately
+timed batches of up to 64 solves to bound scratch memory. The target is an
+estimate. Actual durations depend on the input and machine.
+
+Each process discards at least 12 samples (`--warmup`) and at least 10 ms of
+timed work (`--warmup-ms`). Once both minima are met, two consecutive windows
+of six warm-up samples must have medians within 5% to declare stability.
+The harness scans forward within a bounded reserve for a stable start.
+It retries a short warm-up with a larger reserve, then fails if the time
+minimum still cannot be reached. A flag counts processes that met both minima
+but exhausted the stability check. Their measurements remain visible. Inspect
+flagged cases before drawing conclusions. No measured outliers are trimmed.
+
+Native batches use CLOCK_MONOTONIC. Compiler barriers keep inputs and complete
+results observable. Native timing excludes startup, input generation,
+serialisation, scratch preparation and factorisation for reuse cases. Direct
+solves include factorisation. QR times column normalisation, factorisation,
+rank checking, solution and coefficient rescaling on fresh row-major buffers.
+Any internal work or allocation performed by a library call remains timed.
+
+### Reading significance and scatter
+
+The independent units for inference are **paired process rounds**. Each pair
+contributes the log of the ratio of Eigen to Lagomath median sample times.
+The table reports median round times and the exponential of the median paired
+log ratio. This ratio can differ from the quotient of the displayed medians.
+Values above one favour Lagomath. Geometric means by operation are descriptive.
+
+A `*` marks a two-sided **Wilcoxon signed-rank** p-value below 0.01 after
+Holm correction across every case in that campaign. The exact test drops zero
+differences, assigns midranks to tied absolute differences, and counts all sign
+assignments by dynamic programming. It assumes independent rounds and symmetric
+log differences under the null. The paired sign test, corrected separately
+across cases, checks whether the direction is consistent without the symmetry
+assumption. It does not control the star. Treat disagreement as a reason to
+inspect individual rounds. A blank significance column does not establish parity.
+Small runs can have insufficient power to earn a star even with unanimous signs.
+
+The pointwise 99% median ratio interval inverts the exact binomial sign test.
+It can be unbounded for small samples. It is neither simultaneous across cases
+nor the signed-rank test interval. Relative IQR is 100 times the interquartile
+range divided by the median. Between-round IQR captures input changes as well
+as process variability. CSV includes median within-round relative IQR, plus
+batch and round summaries including SD, MAD, CV, extrema and percentiles.
+
+Run the analysis and warm-up unit tests with
+`.venv/bin/python -m unittest discover -s benchmarks/eigen`.
 
 ## Versions and local files
 
@@ -108,7 +146,8 @@ Both scripts print a SHA-256 comparison ID over the Eigen commit, the latest
 Lagomath commit affecting `src/`, and a digest of the current Zig source paths
 and contents. This includes uncommitted library edits and stays stable across
 harness-only commits. Both scripts reject stale build metadata. The timing
-script writes a timestamped CSV summary and JSON with raw samples, toolchain,
+script writes timestamped CSV and Markdown tables plus JSON with measured
+and warm-up samples, calibration, execution order, toolchain,
 driver and Python hashes, CPU and options to `benchmarks/eigen/results/`.
 
 Only commit the harness and its documentation. Verify the local exclusions with
