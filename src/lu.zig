@@ -17,6 +17,7 @@ const rowops = @import("rowops.zig");
 const matops = @import("matops.zig");
 const vecops = @import("vecops.zig");
 const eliminate = @import("eliminate.zig");
+const gauss = @import("gauss.zig");
 const contracts = @import("contracts.zig");
 const SolveError = @import("linsolve.zig").SolveError;
 
@@ -95,7 +96,7 @@ pub fn solveLUFactoredStack(
     for (maxima) |x| if (x > magnitude) {
         magnitude = x;
     };
-    const scale = if (eliminate.needsScaling(N, T, magnitude, &b.vec)) magnitude else 1;
+    const scale = if (eliminate.needsScaling(N, T, magnitude, b.vec)) magnitude else 1;
     return substitute(N, T, &lu, b, scale);
 }
 
@@ -143,10 +144,12 @@ pub fn solveLUStack(
     a: Mat(N, N, T),
     b: Vec(N, T),
 ) SolveError!Vec(N, T) {
-    const scale = matops.maxAbsStack(N, N, T, a);
-    const factored = if (N <= 4) try @call(.always_inline, factor, .{ N, T, a, scale }) else try factor(N, T, a, scale);
-    if (!eliminate.needsScaling(N, T, scale, &b.vec)) return substitute(N, T, &factored, b, 1);
-    return solveLUFactoredStack(N, T, factored, b);
+    // Partial-pivot Gaussian elimination applies the same LU factorisation
+    // directly to the right-hand side without materialising L or P.
+    if (N <= 4) {
+        return @call(.always_inline, gauss.solveStack, .{ N, T, a, b });
+    }
+    return gauss.solveStack(N, T, a, b);
 }
 
 /// Computes the in-place LU factorisation with partial pivoting for slices.

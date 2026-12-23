@@ -15,12 +15,16 @@ const Method = enum { gauss, lu };
 
 // Partial pivoting bounds the growth of each elimination step by two.
 // Leave headroom for all steps, including on large finite right-hand sides.
-pub fn needsScaling(comptime N: usize, comptime T: type, magnitude: T, rhs: *const [N]T) bool {
+pub fn needsScaling(comptime N: usize, comptime T: type, magnitude: T, rhs: [N]T) bool {
     if (N > 16) return true;
     const limit = std.math.floatMax(T) / @as(T, 1 << N);
-    var large = false;
-    inline for (rhs) |x| large = large or @abs(x) > limit;
-    return large or magnitude < @sqrt(std.math.floatMin(T)) or magnitude > @sqrt(std.math.floatMax(T));
+    var rhs_max: T = 0;
+    inline for (rhs) |elem| {
+        rhs_max = @max(rhs_max, @abs(elem));
+    }
+    return rhs_max > limit or
+        magnitude < @sqrt(std.math.floatMin(T)) or
+        magnitude > @sqrt(std.math.floatMax(T));
 }
 
 pub fn run(comptime N: usize, comptime T: type, a: *[N][N]T, side: anytype, tol: T, comptime method: Method) error{SingularMatrix}!void {
@@ -44,10 +48,10 @@ inline fn step(comptime N: usize, comptime T: type, a: *[N][N]T, side: anytype, 
     }
     if (best <= tol) return error.SingularMatrix;
     if (N <= 12) {
-        inline for (k + 1..N) |r| {
-            if (pivot == r) {
-                std.mem.swap([N]T, &a[k], &a[r]);
-                std.mem.swap(@TypeOf(side[k]), &side[k], &side[r]);
+        inline for (k + 1..N) |rr| {
+            if (pivot == rr) {
+                std.mem.swap([N]T, &a[k], &a[rr]);
+                std.mem.swap(@TypeOf(side[k]), &side[k], &side[rr]);
             }
         }
     } else if (pivot != k) {

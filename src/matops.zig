@@ -72,10 +72,34 @@ pub fn mulMatStack(
     rhs: Mat(N, P, T),
 ) Mat(M, P, T) {
     var result = Mat(M, P, T).initZeros();
-    for (0..M) |r| {
-        inline for (0..N) |k| inline for (0..P) |c| {
-            result.mat[r][c] += lhs.mat[r][k] * rhs.mat[k][c];
-        };
+    if (N == 0) {
+        return result;
+    }
+    if ((T == f32 or T == f64) and P % 4 == 0) {
+        for (0..M) |rr| {
+            inline for (0..P) |cc| {
+                result.mat[rr][cc] = lhs.mat[rr][0] * rhs.mat[0][cc];
+            }
+            inline for (1..N) |kk| {
+                const lhs_val = lhs.mat[rr][kk];
+                inline for (0..P) |cc| {
+                    result.mat[rr][cc] = @mulAdd(
+                        T,
+                        lhs_val,
+                        rhs.mat[kk][cc],
+                        result.mat[rr][cc],
+                    );
+                }
+            }
+        }
+        return result;
+    }
+    for (0..M) |rr| {
+        inline for (0..N) |kk| {
+            inline for (0..P) |cc| {
+                result.mat[rr][cc] += lhs.mat[rr][kk] * rhs.mat[kk][cc];
+            }
+        }
     }
     return result;
 }
@@ -200,15 +224,41 @@ pub fn frobeniusNormStack(
     comptime T: type,
     mat: Mat(M, N, T),
 ) T {
-    if ((T == f32 or T == f64) and M * N >= 8) {
+    const count = M * N;
+    if ((T == f32 or T == f64) and count >= 8 and count <= 16 and (T == f64 or count < 16)) {
+        const flat: *const [count]T = @ptrCast(&mat.mat);
+        var lanes: [4]T = .{
+            flat[0] * flat[0],
+            flat[1] * flat[1],
+            flat[2] * flat[2],
+            flat[3] * flat[3],
+        };
+        comptime var idx: usize = 4;
+        inline while (idx + 4 <= count) : (idx += 4) {
+            inline for (0..4) |ll| {
+                const elem = flat[idx + ll];
+                lanes[ll] = @mulAdd(T, elem, elem, lanes[ll]);
+            }
+        }
+        var tail_sum: T = 0;
+        inline for (idx..count) |ii| {
+            const elem = flat[ii];
+            tail_sum = @mulAdd(T, elem, elem, tail_sum);
+        }
+        const pair_sum = (lanes[0] + lanes[2]) + (lanes[1] + lanes[3]);
+        return @sqrt(pair_sum + tail_sum);
+    }
+    if ((T == f32 or T == f64) and count >= 8) {
         // Finite inputs. Allow reassociation only for the nonnegative
         // sum of squares, keeping the square root in strict mode.
         const square = blk: {
             @setFloatMode(.optimized);
             var total: T = 0;
-            inline for (0..M) |r| inline for (0..N) |c| {
-                total += mat.mat[r][c] * mat.mat[r][c];
-            };
+            inline for (0..M) |rr| {
+                inline for (0..N) |cc| {
+                    total += mat.mat[rr][cc] * mat.mat[rr][cc];
+                }
+            }
             break :blk total;
         };
         return @sqrt(square);

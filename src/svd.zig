@@ -20,55 +20,116 @@ pub fn smallestRightSingularVecStack(comptime M: usize, comptime N: usize, compt
         if (!std.math.isFinite(x)) return error.NonFiniteInput;
         scale = @max(scale, @abs(x));
     };
-    var v = Mat(N, N, T).initIdentity();
-    if (scale == 0) return .{ .vec = v.mat[0] };
+    if (scale == 0) {
+        var axis = Vec(N, T).initZeros();
+        axis.vec[0] = 1;
+        return axis;
+    }
     var a = input;
     for (&a.mat) |*row| for (row) |*x| {
         x.* /= scale;
     };
 
     if (M < N) {
-        if (rightNull(M, N, T, &a)) |v_null| return v_null;
-    }
-    const eps = std.math.floatEps(T);
-    const floor = eps * eps * eps * eps;
-    for (0..50) |_| {
-        var changed = false;
-        for (0..N) |p| for (p + 1..N) |q| {
-            var pp: T = 0;
-            var qq: T = 0;
-            var pq: T = 0;
-            for (a.mat) |row| {
-                pp += row[p] * row[p];
-                qq += row[q] * row[q];
-                pq += row[p] * row[q];
-            }
-            if (@min(pp, qq) <= floor or @abs(pq) <= eps * @sqrt(pp) * @sqrt(qq)) continue;
-            const r = Rotation(T).init((qq - pp) * 0.5, pq);
-            for (&a.mat) |*row| r.apply(&row[p], &row[q]);
-            for (&v.mat) |*row| r.apply(&row[p], &row[q]);
-            changed = true;
-        };
-        if (!changed) break;
-    } else return error.NoConvergence;
-
-    var index: usize = 0;
-    var best = std.math.inf(T);
-    for (0..N) |j| {
-        var length: T = 0;
-        for (a.mat) |row| length = std.math.hypot(length, row[j]);
-        if (length < best) {
-            best = length;
-            index = j;
+        if (rightNull(M, N, T, &a)) |v_null| {
+            return v_null;
         }
     }
-    var result: Vec(N, T) = undefined;
-    var norm: T = 0;
-    for (v.mat, 0..) |row, i| {
-        result.vec[i] = row[index];
-        norm += row[index] * row[index];
+
+    // Store columns of A and V contiguously so Jacobi dot products and
+    // plane rotations stream unit-stride rows.
+    var cols_a: [N][M]T = undefined;
+    for (0..M) |rr| {
+        for (0..N) |cc| {
+            cols_a[cc][rr] = a.mat[rr][cc];
+        }
     }
-    for (&result.vec) |*x| x.* /= @sqrt(norm);
+    var cols_v: [N][N]T = undefined;
+    for (0..N) |cc| {
+        for (0..N) |rr| {
+            cols_v[cc][rr] = if (cc == rr) 1 else 0;
+        }
+    }
+
+    const eps = std.math.floatEps(T);
+    const eps_sq = eps * eps;
+    const floor = eps_sq * eps_sq;
+    const float_min = std.math.floatMin(T);
+
+    for (0..50) |_| {
+        var changed = false;
+        for (0..N) |pp| {
+            for (pp + 1..N) |qq| {
+                var norm_pp: T = 0;
+                var norm_qq: T = 0;
+                var dot_pq: T = 0;
+                for (0..M) |rr| {
+                    const ap = cols_a[pp][rr];
+                    const aq = cols_a[qq][rr];
+                    norm_pp = @mulAdd(T, ap, ap, norm_pp);
+                    norm_qq = @mulAdd(T, aq, aq, norm_qq);
+                    dot_pq = @mulAdd(T, ap, aq, dot_pq);
+                }
+                if (@min(norm_pp, norm_qq) <= floor) {
+                    continue;
+                }
+                const norm_prod = norm_pp * norm_qq;
+                const converged = if (norm_prod >= float_min)
+                    dot_pq * dot_pq <= eps_sq * norm_prod
+                else
+                    @abs(dot_pq) <= eps * @sqrt(norm_pp) * @sqrt(norm_qq);
+                if (converged) {
+                    continue;
+                }
+                const rot = Rotation(T).init((norm_qq - norm_pp) * 0.5, dot_pq);
+                for (0..M) |rr| {
+                    rot.apply(&cols_a[pp][rr], &cols_a[qq][rr]);
+                }
+                for (0..N) |rr| {
+                    rot.apply(&cols_v[pp][rr], &cols_v[qq][rr]);
+                }
+                changed = true;
+            }
+        }
+        if (!changed) {
+            break;
+        }
+    } else {
+        return error.NoConvergence;
+    }
+
+    var best_idx: usize = 0;
+    var best_norm = std.math.inf(T);
+    for (0..N) |cc| {
+        var col_sq: T = 0;
+        for (0..M) |rr| {
+            const val = cols_a[cc][rr];
+            col_sq = @mulAdd(T, val, val, col_sq);
+        }
+        const col_norm = if (col_sq >= float_min) blk: {
+            break :blk @sqrt(col_sq);
+        } else blk: {
+            var hypot_len: T = 0;
+            for (0..M) |rr| {
+                hypot_len = std.math.hypot(hypot_len, cols_a[cc][rr]);
+            }
+            break :blk hypot_len;
+        };
+        if (col_norm < best_norm) {
+            best_norm = col_norm;
+            best_idx = cc;
+        }
+    }
+
+    var result = Vec(N, T){ .vec = cols_v[best_idx] };
+    var vec_norm_sq: T = 0;
+    for (result.vec) |val| {
+        vec_norm_sq = @mulAdd(T, val, val, vec_norm_sq);
+    }
+    const inv_norm = 1 / @sqrt(vec_norm_sq);
+    for (&result.vec) |*val| {
+        val.* *= inv_norm;
+    }
     return result;
 }
 

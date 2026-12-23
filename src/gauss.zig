@@ -36,20 +36,36 @@ pub fn solveStack(
 ) SolveError!Vec(N, T) {
     comptime assert(N > 0);
     const magnitude = matops.maxAbsStack(N, N, T, a);
-    if (magnitude == 0) return error.SingularMatrix;
-    const rescale = eliminate.needsScaling(N, T, magnitude, &b.vec);
+    if (magnitude == 0) {
+        return error.SingularMatrix;
+    }
+    const rescale = eliminate.needsScaling(N, T, magnitude, b.vec);
     const scale = if (rescale) magnitude else 1;
     var mat_work = a;
     var vec_work = b;
     if (rescale) {
-        for (0..N) |r| {
-            vec_work.vec[r] /= scale;
-            for (0..N) |c| mat_work.mat[r][c] /= scale;
+        for (0..N) |rr| {
+            vec_work.vec[rr] /= scale;
+            for (0..N) |cc| {
+                mat_work.mat[rr][cc] /= scale;
+            }
         }
     }
-    const eps_tol: T = std.math.floatEps(T) * @as(T, @floatFromInt(N)) * (if (rescale) @as(T, 1) else magnitude);
+    const tol_scale: T = if (rescale) 1 else magnitude;
+    const eps_tol: T = std.math.floatEps(T) * @as(T, @floatFromInt(N)) * tol_scale;
 
-    try eliminate.run(N, T, &mat_work.mat, &vec_work.vec, eps_tol, .gauss);
+    if (N <= 4) {
+        try @call(.always_inline, eliminate.run, .{
+            N,
+            T,
+            &mat_work.mat,
+            &vec_work.vec,
+            eps_tol,
+            .gauss,
+        });
+    } else {
+        try eliminate.run(N, T, &mat_work.mat, &vec_work.vec, eps_tol, .gauss);
+    }
     eliminate.backward(N, T, &mat_work.mat, &vec_work.vec);
     return vec_work;
 }
