@@ -20,6 +20,8 @@ pub const SolveError = error{
     SingularMatrix,
     NotPositiveDefinite,
     NonFiniteInput,
+    NoConvergence,
+    Overflow,
 };
 
 pub const gauss = @import("gauss.zig");
@@ -27,6 +29,13 @@ pub const lu = @import("lu.zig");
 pub const cholesky = @import("cholesky.zig");
 
 // Public solver re-exports
+const eigen = @import("eigen.zig");
+pub const SymEigenStack = eigen.SymEigenStack;
+pub const eigenSymStack = eigen.eigenSymStack;
+pub const eigenValuesSymStack = eigen.eigenValuesSymStack;
+pub const solveLeastSquaresColPivQR = @import("qr.zig").solveLeastSquaresColPivQR;
+pub const smallestRightSingularVecStack = @import("svd.zig").smallestRightSingularVecStack;
+
 pub const solveGaussStack = gauss.solveStack;
 pub const solveGaussSlice = gauss.solveSlice;
 
@@ -47,21 +56,10 @@ pub const solveCholeskyStack = cholesky.solveCholeskyStack;
 pub const solveCholeskySlice = cholesky.solveCholeskySlice;
 
 test {
+    _ = @import("decomposition_tests.zig");
     _ = gauss;
     _ = lu;
     _ = cholesky;
-}
-
-test "linsolve cross-solver verification 2x2 SPD system" {
-    try @import("case_runner.zig").verifyLegacy("legacy.linsolve.linsolve_cross_solver_verification_2x2_SPD_system");
-}
-
-test "linsolve representative 6x6 DIC SPD Hessian solve" {
-    try @import("case_runner.zig").verifyLegacy("legacy.linsolve.linsolve_representative_6x6_DIC_SPD_Hessian_solve");
-}
-
-test "linsolve factorisation reuse with multiple right-hand sides" {
-    try @import("case_runner.zig").verifyLegacy("legacy.linsolve.linsolve_factorisation_reuse_with_multiple_right_hand_sides");
 }
 
 pub const solveGaussMat = gauss.solveMat;

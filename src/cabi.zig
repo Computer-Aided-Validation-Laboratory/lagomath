@@ -8,7 +8,7 @@
 // --------------------------------------------------------------------------------------
 
 const std = @import("std");
-const lm = @import("root.zig");
+const lm = @import("lagomath.zig");
 
 export fn lm_abi_version() u32 {
     return 1;

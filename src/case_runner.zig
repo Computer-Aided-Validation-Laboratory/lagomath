@@ -8,11 +8,11 @@
 // --------------------------------------------------------------------------------------
 
 const std = @import("std");
-const lm = @import("root.zig");
+const lm = @import("lagomath.zig");
 
 const Inputs = struct { a: []std.json.Value, b: []std.json.Value = &.{}, x: []std.json.Value = &.{}, shape: []usize, index: []usize = &.{}, alpha: f64 = 0, mutate_index: usize = 0, mutate_value: f64 = 0, view_start: usize = 0, row_a: usize = 0, row_b: usize = 0 };
 
-const Case = struct { id: []const u8, suite: []const u8, operation: []const u8, dtype: []const u8, representation: []const u8, inputs: Inputs, expected: ?[]std.json.Value = null, expected_error: ?[]const u8 = null, tolerance: struct { atol: f64 = 0, rtol: f64 = 0 } = .{} };
+const Case = struct { id: []const u8, suite: []const u8, operation: []const u8, dtype: []const u8, representation: []const u8, inputs: Inputs, expected: ?[]std.json.Value = null, expected_error: ?[]const u8 = null, residual_tolerance: ?f64 = null, tolerance: struct { atol: f64 = 0, rtol: f64 = 0 } = .{} };
 
 fn eq(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
@@ -295,6 +295,37 @@ fn run(comptime T: type, c: Case) ![]T {
     return error.UnknownSuite;
 }
 
+fn verifyResidual(result: anytype, c: Case, tolerance: f64) !void {
+    const matrix = try values(f64, c.inputs.a);
+    defer std.heap.page_allocator.free(matrix);
+    const rhs = try values(f64, c.inputs.b);
+    defer std.heap.page_allocator.free(rhs);
+
+    const n = result.len;
+    if (rhs.len != n or matrix.len != n * n) return error.InvalidShape;
+    var matrix_norm: f64 = 0;
+    var solution_norm: f64 = 0;
+    var rhs_norm: f64 = 0;
+    var residual_norm: f64 = 0;
+    for (result, rhs, 0..) |x, b, row| {
+        var row_norm: f64 = 0;
+        var product: f64 = 0;
+        for (matrix[row * n ..][0..n], result) |entry, value| {
+            row_norm += @abs(entry);
+            product += entry * @as(f64, @floatCast(value));
+        }
+        matrix_norm = @max(matrix_norm, row_norm);
+        solution_norm = @max(solution_norm, @abs(@as(f64, @floatCast(x))));
+        rhs_norm = @max(rhs_norm, @abs(b));
+        residual_norm = @max(residual_norm, @abs(product - b));
+    }
+    const limit = tolerance * (matrix_norm * solution_norm + rhs_norm);
+    if (!(residual_norm <= limit)) {
+        std.debug.print("Residual mismatch for {s}: {d} exceeds {d}\n", .{ c.id, residual_norm, limit });
+        return error.ResidualMismatch;
+    }
+}
+
 fn emit(comptime T: type, c: Case, quiet: bool) !void {
     const result = run(T, c) catch |err| {
         if (c.expected_error == null or !eq(c.expected_error.?, @errorName(err))) {
@@ -317,6 +348,7 @@ fn emit(comptime T: type, c: Case, quiet: bool) !void {
             return error.NumericalMismatch;
         }
     }
+    if (c.residual_tolerance) |tolerance| try verifyResidual(result, c, tolerance);
     if (quiet) return;
     std.debug.print("{{\"id\":\"{s}\",\"backend\":\"zig\",\"representation\":\"{s}\",\"status\":\"ok\",\"result\":[", .{ c.id, c.representation });
     for (result, 0..) |v, i| {
@@ -343,29 +375,4 @@ pub fn main(init: std.process.Init) !void {
         if (eq(c.dtype, "f32")) try emit(f32, c, quiet) else try emit(f64, c, quiet);
     }
     if (quiet and !silent) std.debug.print("{d} shared Zig cases passed\n", .{parsed.value.cases.len});
-}
-
-/// Named historical unit tests execute shared cases through the same adapter.
-/// The shared verification runners execute these identical IDs in the full corpus.
-pub fn verifyLegacy(id: []const u8) !void {
-    const registry = try std.json.parseFromSlice(struct { tests: []struct { id: []const u8, case_ids: []const []const u8 } }, std.testing.allocator, @import("shared_cases").legacy_registry, .{ .ignore_unknown_fields = true });
-    defer registry.deinit();
-    const parsed = try std.json.parseFromSlice(struct { cases: []Case }, std.testing.allocator, @import("shared_cases").legacy_cases, .{ .ignore_unknown_fields = true });
-    defer parsed.deinit();
-    for (registry.value.tests) |entry| {
-        if (!eq(entry.id, id)) continue;
-        if (entry.case_ids.len == 0) return error.EmptyMigrationGroup;
-        for (entry.case_ids) |case_id| {
-            var found = false;
-            for (parsed.value.cases) |c| {
-                if (!eq(c.id, case_id)) continue;
-                if (eq(c.dtype, "f32")) try emit(f32, c, true) else try emit(f64, c, true);
-                found = true;
-                break;
-            }
-            if (!found) return error.MissingMigrationCase;
-        }
-        return;
-    }
-    return error.UnmappedHistoricalTest;
 }

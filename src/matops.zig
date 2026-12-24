@@ -27,12 +27,13 @@ pub fn mulVecStack(
     vec: Vec(N, T),
 ) Vec(M, T) {
     var result: Vec(M, T) = undefined;
-    inline for (0..M) |rr| {
-        var sum: T = 0;
-        inline for (0..N) |cc| {
-            sum += mat.get(rr, cc) * vec.get(cc);
-        }
-        result.set(rr, sum);
+    for (0..M) |r| {
+        const parts = if (N >= 8 and (T == f32 or T == f64)) 2 else 1;
+        var sums: [parts]T = @splat(0);
+        inline for (0..N) |c| sums[c % parts] += mat.mat[r][c] * vec.vec[c];
+        var total: T = 0;
+        inline for (sums) |x| total += x;
+        result.vec[r] = total;
     }
     return result;
 }
@@ -71,13 +72,33 @@ pub fn mulMatStack(
     rhs: Mat(N, P, T),
 ) Mat(M, P, T) {
     var result = Mat(M, P, T).initZeros();
-    inline for (0..M) |rr| {
-        inline for (0..P) |cc| {
-            var sum: T = 0;
-            inline for (0..N) |kk| {
-                sum += lhs.get(rr, kk) * rhs.get(kk, cc);
+    if (N == 0) {
+        return result;
+    }
+    if ((T == f32 or T == f64) and P % 4 == 0) {
+        for (0..M) |rr| {
+            inline for (0..P) |cc| {
+                result.mat[rr][cc] = lhs.mat[rr][0] * rhs.mat[0][cc];
             }
-            result.set(rr, cc, sum);
+            inline for (1..N) |kk| {
+                const lhs_val = lhs.mat[rr][kk];
+                inline for (0..P) |cc| {
+                    result.mat[rr][cc] = @mulAdd(
+                        T,
+                        lhs_val,
+                        rhs.mat[kk][cc],
+                        result.mat[rr][cc],
+                    );
+                }
+            }
+        }
+        return result;
+    }
+    for (0..M) |rr| {
+        inline for (0..N) |kk| {
+            inline for (0..P) |cc| {
+                result.mat[rr][cc] += lhs.mat[rr][kk] * rhs.mat[kk][cc];
+            }
         }
     }
     return result;
@@ -203,6 +224,45 @@ pub fn frobeniusNormStack(
     comptime T: type,
     mat: Mat(M, N, T),
 ) T {
+    const count = M * N;
+    if ((T == f32 or T == f64) and count >= 8 and count <= 16 and (T == f64 or count < 16)) {
+        const flat: *const [count]T = @ptrCast(&mat.mat);
+        var lanes: [4]T = .{
+            flat[0] * flat[0],
+            flat[1] * flat[1],
+            flat[2] * flat[2],
+            flat[3] * flat[3],
+        };
+        comptime var idx: usize = 4;
+        inline while (idx + 4 <= count) : (idx += 4) {
+            inline for (0..4) |ll| {
+                const elem = flat[idx + ll];
+                lanes[ll] = @mulAdd(T, elem, elem, lanes[ll]);
+            }
+        }
+        var tail_sum: T = 0;
+        inline for (idx..count) |ii| {
+            const elem = flat[ii];
+            tail_sum = @mulAdd(T, elem, elem, tail_sum);
+        }
+        const pair_sum = (lanes[0] + lanes[2]) + (lanes[1] + lanes[3]);
+        return @sqrt(pair_sum + tail_sum);
+    }
+    if ((T == f32 or T == f64) and count >= 8) {
+        // Finite inputs. Allow reassociation only for the nonnegative
+        // sum of squares, keeping the square root in strict mode.
+        const square = blk: {
+            @setFloatMode(.optimized);
+            var total: T = 0;
+            inline for (0..M) |rr| {
+                inline for (0..N) |cc| {
+                    total += mat.mat[rr][cc] * mat.mat[rr][cc];
+                }
+            }
+            break :blk total;
+        };
+        return @sqrt(square);
+    }
     var sum: T = 0;
     inline for (0..M) |rr| {
         inline for (0..N) |cc| {
@@ -237,6 +297,19 @@ pub fn maxAbsStack(
     mat: Mat(M, N, T),
 ) T {
     comptime assert(M > 0 and N > 0);
+    if (M >= 2 and N >= 2 and (T == f32 or T == f64)) {
+        // Independent column maxima shorten the dependency chain. Retain
+        // the original leading NaN rule for unchecked callers.
+        if (std.math.isNan(mat.mat[0][0])) return @abs(mat.mat[0][0]);
+        var maxima: [N]T = @splat(0);
+        inline for (0..M) |r| inline for (0..N) |c| {
+            const x = @abs(mat.mat[r][c]);
+            maxima[c] = if (x > maxima[c]) x else maxima[c];
+        };
+        var best: T = 0;
+        inline for (maxima) |x| best = if (x > best) x else best;
+        return best;
+    }
     var max_val: T = @abs(mat.mat[0][0]);
     inline for (0..M) |rr| {
         inline for (0..N) |cc| {
@@ -300,26 +373,6 @@ pub fn allFiniteSlice(
         }
     }
     return true;
-}
-
-test "matops.mulVecStack and mulVecSlice" {
-    try @import("case_runner.zig").verifyLegacy("legacy.matops.matops_mulVecStack_and_mulVecSlice");
-}
-
-test "matops.mulMatStack rectangular and mulMatSlice" {
-    try @import("case_runner.zig").verifyLegacy("legacy.matops.matops_mulMatStack_rectangular_and_mulMatSlice");
-}
-
-test "matops.outer and outerAdd" {
-    try @import("case_runner.zig").verifyLegacy("legacy.matops.matops_outer_and_outerAdd");
-}
-
-test "matops.frobeniusNorm and maxAbs" {
-    try @import("case_runner.zig").verifyLegacy("legacy.matops.matops_frobeniusNorm_and_maxAbs");
-}
-
-test "matops.allFinite" {
-    try @import("case_runner.zig").verifyLegacy("legacy.matops.matops_allFinite");
 }
 
 pub const mulVecMat = mulVecStack;

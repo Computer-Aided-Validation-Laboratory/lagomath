@@ -16,6 +16,7 @@ const VecView = @import("vecviewtype.zig").VecView;
 const rowops = @import("rowops.zig");
 const matops = @import("matops.zig");
 const vecops = @import("vecops.zig");
+const eliminate = @import("eliminate.zig");
 const contracts = @import("contracts.zig");
 const SolveError = @import("linsolve.zig").SolveError;
 
@@ -34,67 +35,39 @@ pub fn solveStack(
     b: Vec(N, T),
 ) SolveError!Vec(N, T) {
     comptime assert(N > 0);
-    const scale = matops.maxAbsStack(N, N, T, a);
-    if (scale == 0) return error.SingularMatrix;
+    const magnitude = matops.maxAbsStack(N, N, T, a);
+    if (magnitude == 0) {
+        return error.SingularMatrix;
+    }
+    const rescale = eliminate.needsScaling(N, T, magnitude, b.vec);
+    const scale = if (rescale) magnitude else 1;
     var mat_work = a;
     var vec_work = b;
-    for (0..N) |r| {
-        vec_work.vec[r] /= scale;
-        for (0..N) |c| mat_work.mat[r][c] /= scale;
-    }
-    const eps_tol: T = std.math.floatEps(T) * @as(T, @floatFromInt(N));
-
-    for (0..N) |kk| {
-        var pivot_row = kk;
-        var max_abs_pivot = @abs(mat_work.get(kk, kk));
-        for ((kk + 1)..N) |rr| {
-            const abs_val = @abs(mat_work.get(rr, kk));
-            if (abs_val > max_abs_pivot) {
-                max_abs_pivot = abs_val;
-                pivot_row = rr;
+    if (rescale) {
+        for (0..N) |rr| {
+            vec_work.vec[rr] /= scale;
+            for (0..N) |cc| {
+                mat_work.mat[rr][cc] /= scale;
             }
         }
-
-        if (max_abs_pivot <= eps_tol) {
-            return error.SingularMatrix;
-        }
-
-        if (pivot_row != kk) {
-            rowops.swapRowsStack(N, N, T, kk, pivot_row, &mat_work);
-            const temp_vec = vec_work.get(kk);
-            vec_work.set(kk, vec_work.get(pivot_row));
-            vec_work.set(pivot_row, temp_vec);
-        }
-
-        const pivot_elem = mat_work.get(kk, kk);
-        for ((kk + 1)..N) |rr| {
-            const factor = mat_work.get(rr, kk) / pivot_elem;
-            mat_work.set(rr, kk, 0);
-            for ((kk + 1)..N) |cc| {
-                const current_val = mat_work.get(rr, cc);
-                mat_work.set(rr, cc, current_val - factor * mat_work.get(kk, cc));
-            }
-            const current_rhs = vec_work.get(rr);
-            vec_work.set(rr, current_rhs - factor * vec_work.get(kk));
-        }
     }
+    const tol_scale: T = if (rescale) 1 else magnitude;
+    const eps_tol: T = std.math.floatEps(T) * @as(T, @floatFromInt(N)) * tol_scale;
 
-    var x_sol: Vec(N, T) = undefined;
-    var ii: usize = N;
-    while (ii > 0) {
-        ii -= 1;
-        const diag_elem = mat_work.get(ii, ii);
-        if (@abs(diag_elem) <= eps_tol) {
-            return error.SingularMatrix;
-        }
-        var rhs_sum = vec_work.get(ii);
-        for ((ii + 1)..N) |jj| {
-            rhs_sum -= mat_work.get(ii, jj) * x_sol.get(jj);
-        }
-        x_sol.set(ii, rhs_sum / diag_elem);
+    if (N <= 4) {
+        try @call(.always_inline, eliminate.run, .{
+            N,
+            T,
+            &mat_work.mat,
+            &vec_work.vec,
+            eps_tol,
+            .gauss,
+        });
+    } else {
+        try eliminate.run(N, T, &mat_work.mat, &vec_work.vec, eps_tol, .gauss);
     }
-
-    return x_sol;
+    eliminate.backward(N, T, &mat_work.mat, &vec_work.vec);
+    return vec_work;
 }
 
 /// Solves linear system `A x = b` using Gaussian elimination with
@@ -180,26 +153,6 @@ pub fn solveSlice(
         }
         out.set(ii, rhs_sum / diag_elem);
     }
-}
-
-test "gauss.solveStack 2x2 known system" {
-    try @import("case_runner.zig").verifyLegacy("legacy.gauss.gauss_solveStack_2x2_known_system");
-}
-
-test "gauss.solveStack 3x3 requiring pivoting" {
-    try @import("case_runner.zig").verifyLegacy("legacy.gauss.gauss_solveStack_3x3_requiring_pivoting");
-}
-
-test "gauss.solveStack singular matrix" {
-    try @import("case_runner.zig").verifyLegacy("legacy.gauss.gauss_solveStack_singular_matrix");
-}
-
-test "gauss.solveStack non-finite input" {
-    try @import("case_runner.zig").verifyLegacy("legacy.gauss.gauss_solveStack_non_finite_input");
-}
-
-test "gauss.solveSlice 3x3 with scratch" {
-    try @import("case_runner.zig").verifyLegacy("legacy.gauss.gauss_solveSlice_3x3_with_scratch");
 }
 
 pub const solveMat = solveStack;

@@ -16,6 +16,8 @@ const VecView = @import("vecviewtype.zig").VecView;
 const rowops = @import("rowops.zig");
 const matops = @import("matops.zig");
 const vecops = @import("vecops.zig");
+const eliminate = @import("eliminate.zig");
+const gauss = @import("gauss.zig");
 const contracts = @import("contracts.zig");
 const SolveError = @import("linsolve.zig").SolveError;
 
@@ -41,6 +43,10 @@ pub fn factorLUStack(
     comptime T: type,
     a: Mat(N, N, T),
 ) SolveError!LUStack(N, T) {
+    return factor(N, T, a, matops.maxAbsStack(N, N, T, a));
+}
+
+fn factor(comptime N: usize, comptime T: type, a: Mat(N, N, T), magnitude: T) SolveError!LUStack(N, T) {
     var result = LUStack(N, T){
         .lu = a,
         .permutation = undefined,
@@ -50,53 +56,17 @@ pub fn factorLUStack(
     }
 
     comptime assert(N > 0);
-    const scale = matops.maxAbsStack(N, N, T, a);
-    if (scale == 0) return error.SingularMatrix;
-    for (0..N) |r| for (0..N) |c| {
+
+    if (magnitude == 0) return error.SingularMatrix;
+    const rescale = N > 16 or magnitude < @sqrt(std.math.floatMin(T)) or magnitude > @sqrt(std.math.floatMax(T));
+    const scale = if (rescale) magnitude else 1;
+    if (rescale) for (0..N) |r| for (0..N) |c| {
         result.lu.mat[r][c] /= scale;
     };
-    const eps_tol: T = std.math.floatEps(T) * @as(T, @floatFromInt(N));
+    const eps_tol: T = std.math.floatEps(T) * @as(T, @floatFromInt(N)) * (if (rescale) @as(T, 1) else magnitude);
 
-    for (0..N) |kk| {
-        var pivot_row = kk;
-        var max_abs_pivot = @abs(result.lu.get(kk, kk));
-        for ((kk + 1)..N) |rr| {
-            const abs_val = @abs(result.lu.get(rr, kk));
-            if (abs_val > max_abs_pivot) {
-                max_abs_pivot = abs_val;
-                pivot_row = rr;
-            }
-        }
-
-        if (max_abs_pivot <= eps_tol) {
-            return error.SingularMatrix;
-        }
-
-        if (pivot_row != kk) {
-            rowops.swapRowsStack(N, N, T, kk, pivot_row, &result.lu);
-            const temp_perm = result.permutation[kk];
-            result.permutation[kk] = result.permutation[pivot_row];
-            result.permutation[pivot_row] = temp_perm;
-        }
-
-        const pivot_elem = result.lu.get(kk, kk);
-        for ((kk + 1)..N) |rr| {
-            const mult = result.lu.get(rr, kk) / pivot_elem;
-            result.lu.set(rr, kk, mult);
-            for ((kk + 1)..N) |cc| {
-                const current_val = result.lu.get(rr, cc);
-                result.lu.set(rr, cc, current_val - mult * result.lu.get(kk, cc));
-            }
-        }
-    }
-
-    for (0..N) |ii| {
-        if (@abs(result.lu.get(ii, ii)) <= eps_tol) {
-            return error.SingularMatrix;
-        }
-    }
-
-    for (0..N) |r| for (r..N) |c| {
+    try eliminate.run(N, T, &result.lu.mat, &result.permutation, eps_tol, .lu);
+    if (rescale) for (0..N) |r| for (r..N) |c| {
         result.lu.mat[r][c] *= scale;
     };
     return result;
@@ -117,15 +87,24 @@ pub fn solveLUFactoredStack(
     for (0..N) |i| {
         if (lu.lu.get(i, i) == 0) return error.SingularMatrix;
     }
-    var scale: T = 0;
+    var maxima: [N]T = @splat(0);
     for (0..N) |r| for (r..N) |c| {
-        scale = @max(scale, @abs(lu.lu.get(r, c)));
+        const x = @abs(lu.lu.mat[r][c]);
+        if (x > maxima[c]) maxima[c] = x;
     };
-    if (scale == 0) return error.SingularMatrix;
+    var magnitude: T = 0;
+    for (maxima) |x| if (x > magnitude) {
+        magnitude = x;
+    };
+    const scale = if (eliminate.needsScaling(N, T, magnitude, b.vec)) magnitude else 1;
+    return substitute(N, T, &lu, b, scale);
+}
+
+fn substitute(comptime N: usize, comptime T: type, lu: *const LUStack(N, T), b: Vec(N, T), scale: T) Vec(N, T) {
     // Apply row permutation: y = P * b
     var y_vec: Vec(N, T) = undefined;
     inline for (0..N) |ii| {
-        y_vec.set(ii, b.get(lu.permutation[ii]) / scale);
+        y_vec.set(ii, if (scale == 1) b.get(lu.permutation[ii]) else b.get(lu.permutation[ii]) / scale);
     }
 
     // Forward substitution: L y = P b (unit diagonal on L)
@@ -139,6 +118,10 @@ pub fn solveLUFactoredStack(
 
     // Backward substitution: U x = y
     var x_sol: Vec(N, T) = undefined;
+    if (scale == 1) {
+        eliminate.backward(N, T, &lu.lu.mat, &y_vec.vec);
+        return y_vec;
+    }
     var ii: usize = N;
     while (ii > 0) {
         ii -= 1;
@@ -161,8 +144,12 @@ pub fn solveLUStack(
     a: Mat(N, N, T),
     b: Vec(N, T),
 ) SolveError!Vec(N, T) {
-    const factored = try factorLUStack(N, T, a);
-    return solveLUFactoredStack(N, T, factored, b);
+    // Partial-pivot Gaussian elimination applies the same LU factorisation
+    // directly to the right-hand side without materialising L or P.
+    if (N <= 4) {
+        return @call(.always_inline, gauss.solveStack, .{ N, T, a, b });
+    }
+    return gauss.solveStack(N, T, a, b);
 }
 
 /// Computes the in-place LU factorisation with partial pivoting for slices.
@@ -308,22 +295,6 @@ pub fn solveLUSlice(
 ) SolveError!void {
     try factorLUSlice(T, a, work_mat, perm);
     try solveLUFactoredSlice(T, work_mat, perm, b, work_vec, out);
-}
-
-test "lu.factorLUStack and solveLUStack 2x2" {
-    try @import("case_runner.zig").verifyLegacy("legacy.lu.lu_factorLUStack_and_solveLUStack_2x2");
-}
-
-test "lu.solveLUStack 3x3 requiring pivoting" {
-    try @import("case_runner.zig").verifyLegacy("legacy.lu.lu_solveLUStack_3x3_requiring_pivoting");
-}
-
-test "lu.solveLUSlice 3x3" {
-    try @import("case_runner.zig").verifyLegacy("legacy.lu.lu_solveLUSlice_3x3");
-}
-
-test "lu factorisation reconstruction P * A == L * U" {
-    try @import("case_runner.zig").verifyLegacy("legacy.lu.lu_factorisation_reconstruction_P_A_L_U");
 }
 
 pub const factorLUMat = factorLUStack;

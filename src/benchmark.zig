@@ -8,7 +8,7 @@
 // --------------------------------------------------------------------------------------
 
 const std = @import("std");
-const lm = @import("root.zig");
+const lm = @import("lagomath.zig");
 var jsonl = false;
 
 const Timespec = extern struct { sec: isize, nsec: isize };

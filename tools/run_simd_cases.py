@@ -35,7 +35,24 @@ def main():
     library=width_source(args.simd_bits)
     dest,cases=prepare()
     for mode in ('Debug','ReleaseFast'):
-        run(['zig','build','cases',f'-Doptimize={mode}','-Dcpu=native','-Dlibrary-source='+str((library/'root.zig').relative_to(ROOT)),'-Dcases-source=build/simd-cases/cases.zig','-Dcases-data=build/simd-cases/data.zig','--','--quiet'],label='simd-cases-zig-'+mode)
+        library_arg = '-Dlibrary-source=' + str(
+            (library / 'lagomath.zig').relative_to(ROOT)
+        )
+        run(
+            [
+                'zig',
+                'build',
+                'cases',
+                f'-Doptimize={mode}',
+                '-Dcpu=native',
+                library_arg,
+                '-Dcases-source=build/simd-cases/cases.zig',
+                '-Dcases-data=build/simd-cases/data.zig',
+                '--',
+                '--quiet',
+            ],
+            label='simd-cases-zig-' + mode,
+        )
         print(f'{len(cases)} SIMD Zig cases passed ({mode})', flush=True)
 
 

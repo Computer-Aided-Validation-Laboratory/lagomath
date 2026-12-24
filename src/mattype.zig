@@ -351,31 +351,16 @@ pub const Mat33Ops = struct {
         mat33: Mat33T(T),
     ) Mat33T(T) {
         var inv33: Mat33T(T) = undefined;
-
-        const mat_det = det(T, mat33);
-        std.debug.assert(std.math.isFinite(mat_det) and mat_det != 0);
-        const detm = 1 / mat_det;
-
-        // Calculate the cofactors and transpose in one step
-        inv33.mat[0][0] = detm * (mat33.get(1, 1) * mat33.get(2, 2) - //
-            mat33.get(1, 2) * mat33.get(2, 1));
-        inv33.mat[0][1] = -detm * (mat33.get(0, 1) * mat33.get(2, 2) - //
-            mat33.get(0, 2) * mat33.get(2, 1));
-        inv33.mat[0][2] = detm * (mat33.get(0, 1) * mat33.get(1, 2) - //
-            mat33.get(0, 2) * mat33.get(1, 1));
-        inv33.mat[1][0] = -detm * (mat33.get(1, 0) * mat33.get(2, 2) - //
-            mat33.get(1, 2) * mat33.get(2, 0));
-        inv33.mat[1][1] = detm * (mat33.get(0, 0) * mat33.get(2, 2) - //
-            mat33.get(0, 2) * mat33.get(2, 0));
-        inv33.mat[1][2] = -detm * (mat33.get(0, 0) * mat33.get(1, 2) - //
-            mat33.get(0, 2) * mat33.get(1, 0));
-        inv33.mat[2][0] = detm * (mat33.get(1, 0) * mat33.get(2, 1) - //
-            mat33.get(1, 1) * mat33.get(2, 0));
-        inv33.mat[2][1] = -detm * (mat33.get(0, 0) * mat33.get(2, 1) - //
-            mat33.get(0, 1) * mat33.get(2, 0));
-        inv33.mat[2][2] = detm * (mat33.get(0, 0) * mat33.get(1, 1) - //
-            mat33.get(0, 1) * mat33.get(1, 0));
-
+        const determinant = det(T, mat33);
+        std.debug.assert(std.math.isFinite(determinant) and determinant != 0);
+        const inverse = 1 / determinant;
+        inline for (0..3) |i| inline for (0..3) |j| {
+            const r = (j + 1) % 3;
+            const q = (j + 2) % 3;
+            const c = (i + 1) % 3;
+            const p = (i + 2) % 3;
+            inv33.mat[i][j] = inverse * @mulAdd(T, mat33.mat[r][c], mat33.mat[q][p], -mat33.mat[r][p] * mat33.mat[q][c]);
+        };
         return inv33;
     }
 
@@ -393,25 +378,29 @@ pub const Mat33Ops = struct {
 };
 
 pub const Mat44Ops = struct {
+    // All six two-column minors of a pair of rows, in lexicographic order.
+    fn minors(comptime T: type, x: [4]T, y: [4]T) [6]T {
+        return .{
+            x[0] * y[1] - x[1] * y[0], x[0] * y[2] - x[2] * y[0], x[0] * y[3] - x[3] * y[0],
+            x[1] * y[2] - x[2] * y[1], x[1] * y[3] - x[3] * y[1], x[2] * y[3] - x[3] * y[2],
+        };
+    }
+
+    // Laplace expansion in the column order (0,2,1,3). The caller
+    // negates the result to account for the single column exchange.
+    fn expansion(comptime T: type, top: [6]T, bottom: [6]T) T {
+        if (@typeInfo(T) == .int) {
+            return (top[0] * bottom[5] - top[1] * bottom[4] + top[2] * bottom[3]) +
+                (top[3] * bottom[2] - top[4] * bottom[1] + top[5] * bottom[0]);
+        }
+        const left = @mulAdd(T, top[2], bottom[3], @mulAdd(T, -top[1], bottom[4], top[0] * bottom[5]));
+        const right = @mulAdd(T, top[3], bottom[2], @mulAdd(T, -top[4], bottom[1], top[5] * bottom[0]));
+        return left + right;
+    }
+
     pub fn det(comptime T: type, mat: Mat44T(T)) T {
-        const mat_a = mat.getSubMat(0, 0, 2, 2);
-        const mat_b = mat.getSubMat(0, 2, 2, 2);
-        const mat_c = mat.getSubMat(2, 0, 2, 2);
-        const mat_d = mat.getSubMat(2, 2, 2, 2);
-
-        const det_a = Mat22Ops.det(T, mat_a);
-        const det_b = Mat22Ops.det(T, mat_b);
-        const det_c = Mat22Ops.det(T, mat_c);
-        const det_d = Mat22Ops.det(T, mat_d);
-
-        const adj_a = Mat22Ops.adj(T, mat_a);
-        const adj_d = Mat22Ops.adj(T, mat_d);
-
-        const adj_ab = adj_a.mulMat(mat_b);
-        const adj_dc = adj_d.mulMat(mat_c);
-        const adj_ab_dc = adj_ab.mulMat(adj_dc);
-
-        return det_a * det_d + det_b * det_c - adj_ab_dc.trace();
+        const a = mat.transpose();
+        return -expansion(T, minors(T, a.mat[0], a.mat[2]), minors(T, a.mat[1], a.mat[3]));
     }
 
     pub fn insertMat22(
@@ -428,57 +417,27 @@ pub const Mat44Ops = struct {
     }
 
     pub fn inv(comptime T: type, mat: Mat44T(T)) Mat44T(T) {
-        const mat_a = mat.getSubMat(0, 0, 2, 2);
-        const mat_b = mat.getSubMat(0, 2, 2, 2);
-        const mat_c = mat.getSubMat(2, 0, 2, 2);
-        const mat_d = mat.getSubMat(2, 2, 2, 2);
-
-        const det_a = Mat22Ops.det(T, mat_a);
-        const det_b = Mat22Ops.det(T, mat_b);
-        const det_c = Mat22Ops.det(T, mat_c);
-        const det_d = Mat22Ops.det(T, mat_d);
-
-        const adj_a = Mat22Ops.adj(T, mat_a);
-        const adj_d = Mat22Ops.adj(T, mat_d);
-
-        const adj_ab = adj_a.mulMat(mat_b);
-        const adj_dc = adj_d.mulMat(mat_c);
-        const adj_ab_dc = adj_ab.mulMat(adj_dc);
-
-        const det_m: T = det_a * det_d + det_b * det_c - adj_ab_dc.trace();
-        std.debug.assert(std.math.isFinite(det_m) and det_m != 0);
-
-        var inv_a = mat_a.mulScal(det_d);
-        const b_adj_dc = mat_b.mulMat(adj_dc);
-        inv_a = inv_a.sub(b_adj_dc);
-        inv_a = Mat22Ops.adj(T, inv_a);
-
-        var inv_b = mat_c.mulScal(det_b);
-        const adj_ab_adj = Mat22Ops.adj(T, adj_ab);
-        const d_adj_ab_adj = mat_d.mulMat(adj_ab_adj);
-        inv_b = inv_b.sub(d_adj_ab_adj);
-        inv_b = Mat22Ops.adj(T, inv_b);
-
-        var inv_c = mat_b.mulScal(det_c);
-        const adj_dc_adj = Mat22Ops.adj(T, adj_dc);
-        const a_adj_dc_adj = mat_a.mulMat(adj_dc_adj);
-        inv_c = inv_c.sub(a_adj_dc_adj);
-        inv_c = Mat22Ops.adj(T, inv_c);
-
-        var inv_d = mat_d.mulScal(det_a);
-        const c_adj_ab = mat_c.mulMat(adj_ab);
-        inv_d = inv_d.sub(c_adj_ab);
-        inv_d = Mat22Ops.adj(T, inv_d);
-
-        var mat_inv: Mat44T(T) = Mat44T(T).initIdentity();
-
-        insertMat22(T, &mat_inv, inv_a, 0, 0);
-        insertMat22(T, &mat_inv, inv_b, 0, 2);
-        insertMat22(T, &mat_inv, inv_c, 2, 0);
-        insertMat22(T, &mat_inv, inv_d, 2, 2);
-
-        mat_inv = mat_inv.mulScal(1 / det_m);
-        return mat_inv;
+        const a = mat.transpose();
+        const top = minors(T, a.mat[0], a.mat[2]);
+        const bottom = minors(T, a.mat[1], a.mat[3]);
+        const determinant = -expansion(T, top, bottom);
+        std.debug.assert(std.math.isFinite(determinant) and determinant != 0);
+        const inverse = 1 / determinant;
+        var out: Mat44T(T) = undefined;
+        inline for (0..4) |r| {
+            const m = if (r % 2 == 0) bottom else top;
+            const x = a.mat[r ^ 2];
+            const sign = if (r < 2) -inverse else inverse;
+            // The other column of this pair supplies the three coefficients.
+            // XOR with 1, 2 and 3 visits each row except the deleted row j.
+            const u = [_]T{ m[5], -m[5], m[0], -m[0] };
+            const v = [_]T{ -m[4], -m[1], m[4], m[1] };
+            const w = [_]T{ m[3], m[2], -m[2], -m[3] };
+            inline for (0..4) |j| {
+                out.mat[r][j] = sign * (@mulAdd(T, x[j ^ 3], w[j], @mulAdd(T, x[j ^ 2], v[j], x[j ^ 1] * u[j])));
+            }
+        }
+        return out;
     }
 
     pub fn invChecked(
@@ -511,175 +470,3 @@ pub const Mat44Ops = struct {
 };
 
 const expectEqual = std.testing.expectEqual;
-
-test "Mat22f.getRowVec" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat22f_getRowVec");
-}
-
-test "Mat22f.getColVec" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat22f_getColVec");
-}
-
-test "Mat22f.add" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat22f_add");
-}
-
-test "Mat22f.sub" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat22f_sub");
-}
-
-test "Mat22f.trace" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat22f_trace");
-}
-
-test "Mat22f.transpose" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat22f_transpose");
-}
-
-test "Mat rectangular transpose and row construction" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat_rectangular_transpose_and_row_construction");
-}
-
-test "Mat22f.mulScal" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat22f_mulScal");
-}
-
-test "Mat22f.mulVec" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat22f_mulVec");
-}
-
-test "Mat22f.mulMat" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat22f_mulMat");
-}
-
-test "Mat22f.mulMat.identity_and_negative" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat22f_mulMat_identity_and_negative");
-}
-
-test "Mat22Ops.det" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat22Ops_det");
-}
-
-test "Mat22Ops.inv" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat22Ops_inv");
-}
-
-test "Mat22Ops.invChecked rejects singular and near-singular matrices" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat22Ops_invChecked_rejects_singular_and_near_singular_matrices");
-}
-
-test "Mat33f.add" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat33f_add");
-}
-
-test "Mat33f.sub" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat33f_sub");
-}
-
-test "Mat33f.getRowVec" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat33f_getRowVec");
-}
-
-test "Mat33f.getColVec" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat33f_getColVec");
-}
-
-test "Mat33f.getSubMat" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat33f_getSubMat");
-}
-
-test "Mat33f.transpose" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat33f_transpose");
-}
-
-test "Mat33f.mulScal" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat33f_mulScal");
-}
-
-test "Mat33f.mulVec" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat33f_mulVec");
-}
-
-test "Mat33f.mulMat" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat33f_mulMat");
-}
-
-test "Mat33f.mulMat.identity_and_negative" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat33f_mulMat_identity_and_negative");
-}
-
-test "Mat33Ops.det" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat33Ops_det");
-}
-
-test "Mat33Ops.inv" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat33Ops_inv");
-}
-
-test "Mat33Ops.invChecked rejects singular matrices" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat33Ops_invChecked_rejects_singular_matrices");
-}
-
-test "Mat44f.insertRowVec" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat44f_insertRowVec");
-}
-
-test "Mat44f.insertColVec" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat44f_insertColVec");
-}
-
-test "Mat44f.insertSubMat" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat44f_insertSubMat");
-}
-
-test "Mat insertSubMat accepts rectangular matrices" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat_insertSubMat_accepts_rectangular_matrices");
-}
-
-test "Mat44f.mulMat" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat44f_mulMat");
-}
-
-test "Mat44Ops.det" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat44Ops_det");
-}
-
-test "Mat44Ops.insertMat22" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat44Ops_insertMat22");
-}
-
-test "Mat44Ops.inv" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat44Ops_inv");
-}
-
-test "Mat44Ops.inv.negative_det" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat44Ops_inv_negative_det");
-}
-
-test "Mat44Ops.invChecked rejects singular matrices" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat44Ops_invChecked_rejects_singular_matrices");
-}
-
-test "Mat constructors and rectangular matrix-vector multiplication" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat_constructors_and_rectangular_matrix_vector_multiplication");
-}
-
-test "Mat22 adjugate and Mat44 affine vector multiplication" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat22_adjugate_and_Mat44_affine_vector_multiplication");
-}
-
-test "Mat.mulMatRect rectangular multiplication" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat_mulMatRect_rectangular_multiplication");
-}
-
-test "Mat direct mat field access and get set compatibility" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat_direct_mat_field_access_and_get_set_compatibility");
-}
-
-test "Mat row slice access and whole row copy" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat_row_slice_access_and_whole_row_copy");
-}
-
-test "Mat initSlice flat array compatibility" {
-    try @import("case_runner.zig").verifyLegacy("legacy.mattype.Mat_initSlice_flat_array_compatibility");
-}

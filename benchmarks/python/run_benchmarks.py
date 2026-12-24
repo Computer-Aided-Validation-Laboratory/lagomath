@@ -133,7 +133,8 @@ def main():
             'bench',
             '-Doptimize=ReleaseFast',
             '-Dcpu=' + args.cpu,
-            '-Dlibrary-source=' + str((library_source / 'root.zig').relative_to(ROOT)),
+            '-Dlibrary-source='
+            + str((library_source / 'lagomath.zig').relative_to(ROOT)),
             '-Dbench-source=' + str(source.relative_to(ROOT)),
             '-Dbench-cases=' + str((override / 'data.zig').relative_to(ROOT)),
             '--',

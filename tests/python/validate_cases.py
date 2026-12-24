@@ -39,18 +39,6 @@ def validate():
     for group in ['provenance_files','derived_files']:
         for name,digest in manifest[group].items():
             assert hashlib.sha256((ROOT/'tests/cases'/name).read_bytes()).hexdigest()==digest,name
-    archive=load_json(ROOT/'tests/cases/historical_inputs.json')['tests']
-    registry=load_json(ROOT/'tests/cases/legacy_registry.json')['tests']
-    assert len(registry)==len(archive)==140
-    assert {c['id'] for c in registry}=={c['id'] for c in archive}
-    bundle=load_json(ROOT/'tests/cases/legacy_cases.json')['cases']
-    selected={i for row in registry for i in row['case_ids']}
-    assert selected=={c['id'] for c in bundle}
-    index={c['id']:c for c in cases}
-    assert all(c==index[c['id']] for c in bundle)
-    for row in registry:
-        assert row['case_ids']
-        assert f'verifyLegacy("{row["id"]}")' in (ROOT/row['file']).read_text()
     path=ROOT/'benchmarks/cases'
     jsonschema.validate(json.loads((path/'manifest.json').read_text()),json.loads((path/'schema.json').read_text()))
     return len(cases)

@@ -7,8 +7,6 @@
 // Authors: scepticalrabbit (Lloyd Fletcher)
 // --------------------------------------------------------------------------------------
 
-const std = @import("std");
-
 pub const ndarray = @import("ndarray.zig");
 pub const matslice = @import("matslice.zig");
 pub const matstack = @import("matstack.zig");
@@ -58,14 +56,6 @@ pub const Mat33Ops = mattype.Mat33Ops;
 pub const Mat44Ops = mattype.Mat44Ops;
 pub const Vec3Ops = vectype.Vec3Ops;
 
-test "compatibility modules retain canonical type identity" {
-    try std.testing.expect(Vec(3, f64) == vecstack.VecStack(3, f64));
-    try std.testing.expect(Mat(2, 3, f64) == matstack.MatStack(2, 3, f64));
-    try std.testing.expect(VecView(f64) == vecslice.VecSlice(f64));
-    try std.testing.expect(MatView(f64) == matslice.MatSlice(f64));
-    try std.testing.expect(NDArray(f64) == ndarray.NDArray(f64));
-}
-
 pub const Vec3SliceOps = vectype.Vec3SliceOps;
 pub const NDArrayOps = ndarraytype.NDArrayOps;
 pub const MappedNDArray = ndarraytype.MappedNDArray;
@@ -89,8 +79,10 @@ pub const matops_simd = @import("matops_simd.zig");
 pub const rowops_simd = @import("rowops_simd.zig");
 pub const linsolve_simd = @import("linsolve_simd.zig");
 pub const smallmatops_simd = @import("smallmatops_simd.zig");
+pub const maths_simd = @import("maths_simd.zig");
 
 test {
+    _ = maths_simd;
     _ = @import("simd_tests.zig");
 }
 

@@ -13,28 +13,30 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
+    const library_source = b.option(
+        []const u8,
+        "library-source",
+        "Library root for isolated evaluation",
+    ) orelse "src/lagomath.zig";
     const lagomath = b.addModule("lagomath", .{
-        .root_source_file = b.path(b.option([]const u8, "library-source", "Library root for isolated evaluation") orelse "src/root.zig"),
+        .root_source_file = b.path(library_source),
         .target = target,
         .optimize = optimize,
     });
-
-    lagomath.addImport("shared_cases", b.createModule(.{ .root_source_file = b.path("tests/cases/data.zig") }));
 
     const tests = b.addTest(.{
         .root_module = lagomath,
     });
     const run_tests = b.addRunArtifact(tests);
-    const test_step = b.step("test", "Run tests");
-    test_step.dependOn(&run_tests.step);
+    const unit_test_step = b.step("test-unit", "Run focused Zig tests");
+    unit_test_step.dependOn(&run_tests.step);
+    const test_step = b.step("test", "Run focused Zig tests and shared fixtures");
+    test_step.dependOn(unit_test_step);
 
     const verbose_tests = b.addSystemCommand(&.{
         b.graph.zig_exe,
         "test",
-        "--dep",
-        "shared_cases",
-        "-Mroot=src/root.zig",
-        "-Mshared_cases=tests/cases/data.zig",
+        "src/lagomath.zig",
     });
     const verbose_test_step = b.step("test-verbose", "Run tests with per-test output");
     verbose_test_step.dependOn(&verbose_tests.step);

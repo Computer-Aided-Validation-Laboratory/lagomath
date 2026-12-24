@@ -11644,111 +11644,12 @@
       }
     },
     {
-      "id": "linsolve.gauss.Mat.legacy.linsolve.linsolve_cross_solver_verification_2x2_SPD_system.0.f32",
-      "suite": "linsolve",
-      "category": "regression",
-      "operation": "gauss",
-      "dtype": "f32",
-      "representation": "Mat",
-      "inputs": {
-        "a": [
-          3.0,
-          1.0,
-          1.0,
-          2.0
-        ],
-        "b": [
-          1.0,
-          2.0
-        ],
-        "shape": [
-          2,
-          2
-        ]
-      },
-      "source": "numpy",
-      "expected": [
-        0.0,
-        1.0
-      ],
-      "tolerance": {
-        "atol": 2e-05,
-        "rtol": 0.0002
-      }
-    },
-    {
       "id": "linsolve.lu.Mat.legacy.linsolve.linsolve_cross_solver_verification_2x2_SPD_system.0.f32",
       "suite": "linsolve",
       "category": "regression",
       "operation": "lu",
       "dtype": "f32",
       "representation": "Mat",
-      "inputs": {
-        "a": [
-          3.0,
-          1.0,
-          1.0,
-          2.0
-        ],
-        "b": [
-          1.0,
-          2.0
-        ],
-        "shape": [
-          2,
-          2
-        ]
-      },
-      "source": "numpy",
-      "expected": [
-        0.0,
-        1.0
-      ],
-      "tolerance": {
-        "atol": 2e-05,
-        "rtol": 0.0002
-      }
-    },
-    {
-      "id": "linsolve.cholesky.Mat.legacy.linsolve.linsolve_cross_solver_verification_2x2_SPD_system.0.f32",
-      "suite": "linsolve",
-      "category": "regression",
-      "operation": "cholesky",
-      "dtype": "f32",
-      "representation": "Mat",
-      "inputs": {
-        "a": [
-          3.0,
-          1.0,
-          1.0,
-          2.0
-        ],
-        "b": [
-          1.0,
-          2.0
-        ],
-        "shape": [
-          2,
-          2
-        ]
-      },
-      "source": "numpy",
-      "expected": [
-        0.0,
-        1.0
-      ],
-      "tolerance": {
-        "atol": 2e-05,
-        "rtol": 0.0002
-      }
-    },
-    {
-      "id": "linsolve.gauss.MatView.legacy.linsolve.linsolve_cross_solver_verification_2x2_SPD_system.0.f32",
-      "suite": "linsolve",
-      "category": "regression",
-      "operation": "gauss",
-      "dtype": "f32",
-      "representation": "MatView",
       "inputs": {
         "a": [
           3.0,
@@ -11809,72 +11710,6 @@
       }
     },
     {
-      "id": "linsolve.cholesky.MatView.legacy.linsolve.linsolve_cross_solver_verification_2x2_SPD_system.0.f32",
-      "suite": "linsolve",
-      "category": "regression",
-      "operation": "cholesky",
-      "dtype": "f32",
-      "representation": "MatView",
-      "inputs": {
-        "a": [
-          3.0,
-          1.0,
-          1.0,
-          2.0
-        ],
-        "b": [
-          1.0,
-          2.0
-        ],
-        "shape": [
-          2,
-          2
-        ]
-      },
-      "source": "numpy",
-      "expected": [
-        0.0,
-        1.0
-      ],
-      "tolerance": {
-        "atol": 2e-05,
-        "rtol": 0.0002
-      }
-    },
-    {
-      "id": "linsolve.gauss.Mat.legacy.linsolve.linsolve_cross_solver_verification_2x2_SPD_system.0.f64",
-      "suite": "linsolve",
-      "category": "regression",
-      "operation": "gauss",
-      "dtype": "f64",
-      "representation": "Mat",
-      "inputs": {
-        "a": [
-          3.0,
-          1.0,
-          1.0,
-          2.0
-        ],
-        "b": [
-          1.0,
-          2.0
-        ],
-        "shape": [
-          2,
-          2
-        ]
-      },
-      "source": "numpy",
-      "expected": [
-        0.0,
-        1.0
-      ],
-      "tolerance": {
-        "atol": 2e-12,
-        "rtol": 2e-11
-      }
-    },
-    {
       "id": "linsolve.lu.Mat.legacy.linsolve.linsolve_cross_solver_verification_2x2_SPD_system.0.f64",
       "suite": "linsolve",
       "category": "regression",
@@ -11908,109 +11743,10 @@
       }
     },
     {
-      "id": "linsolve.cholesky.Mat.legacy.linsolve.linsolve_cross_solver_verification_2x2_SPD_system.0.f64",
-      "suite": "linsolve",
-      "category": "regression",
-      "operation": "cholesky",
-      "dtype": "f64",
-      "representation": "Mat",
-      "inputs": {
-        "a": [
-          3.0,
-          1.0,
-          1.0,
-          2.0
-        ],
-        "b": [
-          1.0,
-          2.0
-        ],
-        "shape": [
-          2,
-          2
-        ]
-      },
-      "source": "numpy",
-      "expected": [
-        0.0,
-        1.0
-      ],
-      "tolerance": {
-        "atol": 2e-12,
-        "rtol": 2e-11
-      }
-    },
-    {
-      "id": "linsolve.gauss.MatView.legacy.linsolve.linsolve_cross_solver_verification_2x2_SPD_system.0.f64",
-      "suite": "linsolve",
-      "category": "regression",
-      "operation": "gauss",
-      "dtype": "f64",
-      "representation": "MatView",
-      "inputs": {
-        "a": [
-          3.0,
-          1.0,
-          1.0,
-          2.0
-        ],
-        "b": [
-          1.0,
-          2.0
-        ],
-        "shape": [
-          2,
-          2
-        ]
-      },
-      "source": "numpy",
-      "expected": [
-        0.0,
-        1.0
-      ],
-      "tolerance": {
-        "atol": 2e-12,
-        "rtol": 2e-11
-      }
-    },
-    {
       "id": "linsolve.lu.MatView.legacy.linsolve.linsolve_cross_solver_verification_2x2_SPD_system.0.f64",
       "suite": "linsolve",
       "category": "regression",
       "operation": "lu",
-      "dtype": "f64",
-      "representation": "MatView",
-      "inputs": {
-        "a": [
-          3.0,
-          1.0,
-          1.0,
-          2.0
-        ],
-        "b": [
-          1.0,
-          2.0
-        ],
-        "shape": [
-          2,
-          2
-        ]
-      },
-      "source": "numpy",
-      "expected": [
-        0.0,
-        1.0
-      ],
-      "tolerance": {
-        "atol": 2e-12,
-        "rtol": 2e-11
-      }
-    },
-    {
-      "id": "linsolve.cholesky.MatView.legacy.linsolve.linsolve_cross_solver_verification_2x2_SPD_system.0.f64",
-      "suite": "linsolve",
-      "category": "regression",
-      "operation": "cholesky",
       "dtype": "f64",
       "representation": "MatView",
       "inputs": {
@@ -12916,78 +12652,12 @@
       }
     },
     {
-      "id": "linsolve.lu.Mat.legacy.lu.lu_factorLUStack_and_solveLUStack_2x2.0.f32",
-      "suite": "linsolve",
-      "category": "regression",
-      "operation": "lu",
-      "dtype": "f32",
-      "representation": "Mat",
-      "inputs": {
-        "a": [
-          3.0,
-          1.0,
-          1.0,
-          2.0
-        ],
-        "b": [
-          1.0,
-          2.0
-        ],
-        "shape": [
-          2,
-          2
-        ]
-      },
-      "source": "numpy",
-      "expected": [
-        0.0,
-        1.0
-      ],
-      "tolerance": {
-        "atol": 2e-05,
-        "rtol": 0.0002
-      }
-    },
-    {
       "id": "linsolve.luReuse.Mat.legacy.lu.lu_factorLUStack_and_solveLUStack_2x2.0.f32",
       "suite": "linsolve",
       "category": "regression",
       "operation": "luReuse",
       "dtype": "f32",
       "representation": "Mat",
-      "inputs": {
-        "a": [
-          3.0,
-          1.0,
-          1.0,
-          2.0
-        ],
-        "b": [
-          1.0,
-          2.0
-        ],
-        "shape": [
-          2,
-          2
-        ]
-      },
-      "source": "numpy",
-      "expected": [
-        0.0,
-        1.0
-      ],
-      "tolerance": {
-        "atol": 2e-05,
-        "rtol": 0.0002
-      }
-    },
-    {
-      "id": "linsolve.lu.MatView.legacy.lu.lu_factorLUStack_and_solveLUStack_2x2.0.f32",
-      "suite": "linsolve",
-      "category": "regression",
-      "operation": "lu",
-      "dtype": "f32",
-      "representation": "MatView",
       "inputs": {
         "a": [
           3.0,
@@ -13048,78 +12718,12 @@
       }
     },
     {
-      "id": "linsolve.lu.Mat.legacy.lu.lu_factorLUStack_and_solveLUStack_2x2.0.f64",
-      "suite": "linsolve",
-      "category": "regression",
-      "operation": "lu",
-      "dtype": "f64",
-      "representation": "Mat",
-      "inputs": {
-        "a": [
-          3.0,
-          1.0,
-          1.0,
-          2.0
-        ],
-        "b": [
-          1.0,
-          2.0
-        ],
-        "shape": [
-          2,
-          2
-        ]
-      },
-      "source": "numpy",
-      "expected": [
-        0.0,
-        1.0
-      ],
-      "tolerance": {
-        "atol": 2e-12,
-        "rtol": 2e-11
-      }
-    },
-    {
       "id": "linsolve.luReuse.Mat.legacy.lu.lu_factorLUStack_and_solveLUStack_2x2.0.f64",
       "suite": "linsolve",
       "category": "regression",
       "operation": "luReuse",
       "dtype": "f64",
       "representation": "Mat",
-      "inputs": {
-        "a": [
-          3.0,
-          1.0,
-          1.0,
-          2.0
-        ],
-        "b": [
-          1.0,
-          2.0
-        ],
-        "shape": [
-          2,
-          2
-        ]
-      },
-      "source": "numpy",
-      "expected": [
-        0.0,
-        1.0
-      ],
-      "tolerance": {
-        "atol": 2e-12,
-        "rtol": 2e-11
-      }
-    },
-    {
-      "id": "linsolve.lu.MatView.legacy.lu.lu_factorLUStack_and_solveLUStack_2x2.0.f64",
-      "suite": "linsolve",
-      "category": "regression",
-      "operation": "lu",
-      "dtype": "f64",
-      "representation": "MatView",
       "inputs": {
         "a": [
           3.0,

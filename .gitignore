@@ -7,6 +7,7 @@ build/
 out/
 guides/
 .*/
+log/
 
 .zig-cache/
 zig-out/
@@ -22,3 +23,7 @@ __pycache__/
 dev/baselines/
 dev/scalar_baseline.md
 dev/simd_perf_log.md
+
+# Local Eigen benchmark dependency and generated files
+/benchmarks/eigen/vendor/
+/benchmarks/eigen/results/

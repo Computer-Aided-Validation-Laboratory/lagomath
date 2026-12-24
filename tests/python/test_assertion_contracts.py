@@ -63,7 +63,7 @@ def test_ndarray_preconditions(case, tmp_path):
             '--dep',
             'lagomath',
             f'-Mroot={source}',
-            f'-Mlagomath={ROOT}/src/root.zig',
+            f'-Mlagomath={ROOT}/src/lagomath.zig',
             f'-femit-bin={exe}',
         ],
         check=True,
