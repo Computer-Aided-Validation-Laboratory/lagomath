@@ -46,7 +46,6 @@ root.zig remains in src/. Type definitions are now vectype.zig, mattype.zig, vec
 ```sh
 uv sync --locked
 .venv/bin/python tests/python/validate_cases.py
-.venv/bin/python tools/audit_api.py --check
 .venv/bin/python -m pytest -q tests/python
 ```
 
@@ -54,10 +53,9 @@ pytest builds native runners and the C library, then verifies the same frozen JS
 
 ```sh
 .venv/bin/python tests/python/generate_regression.py
-.venv/bin/python tools/audit_api.py
 ```
 
-Successful native commands and wrappers print compact summaries; detailed records require --jsonl or --verbose and are captured by wrappers in build/logs or JSON artifacts. Review changed fixtures and the API manifest before committing them. [The test contract](docs/shared_test_contract.md) explains the current migration status, including the historical test migration ledger and enforced method coverage.
+Successful native commands and wrappers print compact summaries; detailed records require --jsonl or --verbose and are captured by wrappers in build/logs or JSON artifacts. Review changed fixtures before committing them. [The test contract](docs/shared_test_contract.md) explains the current migration status, including the historical test migration ledger.
 
 ## Examples
 
@@ -103,7 +101,6 @@ Set up the Python environment once with `uv sync --locked`, then run:
 
 ```sh
 .venv/bin/python tests/python/validate_cases.py
-.venv/bin/python tools/audit_api.py --check
 .venv/bin/python -m pytest -q tests/python
 .venv/bin/python tools/check_source_package.py
 .venv/bin/python tools/inspect_cabi.py

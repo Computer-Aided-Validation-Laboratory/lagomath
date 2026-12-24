@@ -24,22 +24,19 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
 
-    lagomath.addImport("shared_cases", b.createModule(.{ .root_source_file = b.path("tests/cases/data.zig") }));
-
     const tests = b.addTest(.{
         .root_module = lagomath,
     });
     const run_tests = b.addRunArtifact(tests);
-    const test_step = b.step("test", "Run tests");
-    test_step.dependOn(&run_tests.step);
+    const unit_test_step = b.step("test-unit", "Run focused Zig tests");
+    unit_test_step.dependOn(&run_tests.step);
+    const test_step = b.step("test", "Run focused Zig tests and shared fixtures");
+    test_step.dependOn(unit_test_step);
 
     const verbose_tests = b.addSystemCommand(&.{
         b.graph.zig_exe,
         "test",
-        "--dep",
-        "shared_cases",
-        "-Mroot=src/lagomath.zig",
-        "-Mshared_cases=tests/cases/data.zig",
+        "src/lagomath.zig",
     });
     const verbose_test_step = b.step("test-verbose", "Run tests with per-test output");
     verbose_test_step.dependOn(&verbose_tests.step);

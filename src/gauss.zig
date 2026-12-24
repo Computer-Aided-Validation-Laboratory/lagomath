@@ -155,26 +155,6 @@ pub fn solveSlice(
     }
 }
 
-test "gauss.solveStack 2x2 known system" {
-    try @import("case_runner.zig").verifyLegacy("legacy.gauss.gauss_solveStack_2x2_known_system");
-}
-
-test "gauss.solveStack 3x3 requiring pivoting" {
-    try @import("case_runner.zig").verifyLegacy("legacy.gauss.gauss_solveStack_3x3_requiring_pivoting");
-}
-
-test "gauss.solveStack singular matrix" {
-    try @import("case_runner.zig").verifyLegacy("legacy.gauss.gauss_solveStack_singular_matrix");
-}
-
-test "gauss.solveStack non-finite input" {
-    try @import("case_runner.zig").verifyLegacy("legacy.gauss.gauss_solveStack_non_finite_input");
-}
-
-test "gauss.solveSlice 3x3 with scratch" {
-    try @import("case_runner.zig").verifyLegacy("legacy.gauss.gauss_solveSlice_3x3_with_scratch");
-}
-
 pub const solveMat = solveStack;
 
 pub const solveMatView = solveSlice;

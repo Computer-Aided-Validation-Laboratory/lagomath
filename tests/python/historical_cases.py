@@ -10,7 +10,7 @@
 """Re-exercise extracted historical inputs using independent numerical references.
 
 The archive is immutable migration provenance; it is never read from Zig source
-while regenerating. Named native smoke tests refer to the migration registry.
+while regenerating.
 """
 import json
 from pathlib import Path
@@ -21,7 +21,7 @@ ROOT=Path(__file__).resolve().parents[2]
 
 def generate(add):
     tests=json.loads((ROOT/'tests/cases/historical_inputs.json').read_text())['tests']
-    from legacy_registry import operations_for_test
+    from historical_operations import operations_for_test
     emit=add
     for test in tests:
         operations=operations_for_test(test)

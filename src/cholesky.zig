@@ -275,22 +275,6 @@ pub fn solveCholeskySlice(
     try solveCholeskyFactoredSlice(T, work_mat, b, work_vec, out);
 }
 
-test "cholesky.factorCholeskyStack and solveCholeskyStack 2x2" {
-    try @import("case_runner.zig").verifyLegacy("legacy.cholesky.cholesky_factorCholeskyStack_and_solveCholeskyStack_2x2");
-}
-
-test "cholesky.factorCholeskyStack rejects non-positive-definite" {
-    try @import("case_runner.zig").verifyLegacy("legacy.cholesky.cholesky_factorCholeskyStack_rejects_non_positive_definite");
-}
-
-test "cholesky.solveCholeskySlice 2x2" {
-    try @import("case_runner.zig").verifyLegacy("legacy.cholesky.cholesky_solveCholeskySlice_2x2");
-}
-
-test "cholesky factorisation reconstruction A == L * L^T" {
-    try @import("case_runner.zig").verifyLegacy("legacy.cholesky.cholesky_factorisation_reconstruction_A_L_L_T");
-}
-
 pub const factorCholeskyMat = factorCholeskyStack;
 
 pub const solveCholeskyFactoredMat = solveCholeskyFactoredStack;

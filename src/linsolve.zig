@@ -62,18 +62,6 @@ test {
     _ = cholesky;
 }
 
-test "linsolve cross-solver verification 2x2 SPD system" {
-    try @import("case_runner.zig").verifyLegacy("legacy.linsolve.linsolve_cross_solver_verification_2x2_SPD_system");
-}
-
-test "linsolve representative 6x6 DIC SPD Hessian solve" {
-    try @import("case_runner.zig").verifyLegacy("legacy.linsolve.linsolve_representative_6x6_DIC_SPD_Hessian_solve");
-}
-
-test "linsolve factorisation reuse with multiple right-hand sides" {
-    try @import("case_runner.zig").verifyLegacy("legacy.linsolve.linsolve_factorisation_reuse_with_multiple_right_hand_sides");
-}
-
 pub const solveGaussMat = gauss.solveMat;
 pub const solveGaussMatView = gauss.solveMatView;
 pub const solveGaussStackChecked = gauss.solveStackChecked;

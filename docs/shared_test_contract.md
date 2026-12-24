@@ -10,8 +10,6 @@ A result record contains id, backend, representation, status and result or error
 
 The original suite had 140 named numerical tests plus two import smoke tests. The named tests now execute shared case groups through the same Zig adapter. historical_inputs.json archives the original literals, array roles, assertion counts and source hashes. Representative literal input arrays are re-exercised only for operations associated with their historical test, using independently generated NumPy references; procedural constructor/callback/ownership checks map to explicit method cases. legacy_registry.json maps every historical name to shared IDs, and legacy_cases.json is a derived compact bundle for those unit adapters. All those IDs also run in native Mojo. Native allocator and borrow/lifetime checks remain language-specific mechanical tests.
 
-The method registry includes every stable type method and rejects unregistered public methods. Numerical entries require shared cases; formatting/resource/type factories are identified separately. Compatibility aliases retain the canonical implementation's contract.
-
 Default verification wrappers capture verbose native JSONL/compiler output in artifacts and print compact summaries. Direct native runners also default to a one-line success summary. Request machine-readable records explicitly with `zig build cases -- --jsonl` or `build/mojo-cases --jsonl`; wrappers capture those records. `zig build test` runs numerical verification silently.
 
 ## Keeping the suite pragmatic

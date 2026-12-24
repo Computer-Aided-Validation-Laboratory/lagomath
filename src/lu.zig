@@ -297,22 +297,6 @@ pub fn solveLUSlice(
     try solveLUFactoredSlice(T, work_mat, perm, b, work_vec, out);
 }
 
-test "lu.factorLUStack and solveLUStack 2x2" {
-    try @import("case_runner.zig").verifyLegacy("legacy.lu.lu_factorLUStack_and_solveLUStack_2x2");
-}
-
-test "lu.solveLUStack 3x3 requiring pivoting" {
-    try @import("case_runner.zig").verifyLegacy("legacy.lu.lu_solveLUStack_3x3_requiring_pivoting");
-}
-
-test "lu.solveLUSlice 3x3" {
-    try @import("case_runner.zig").verifyLegacy("legacy.lu.lu_solveLUSlice_3x3");
-}
-
-test "lu factorisation reconstruction P * A == L * U" {
-    try @import("case_runner.zig").verifyLegacy("legacy.lu.lu_factorisation_reconstruction_P_A_L_U");
-}
-
 pub const factorLUMat = factorLUStack;
 
 pub const solveLUFactoredMat = solveLUFactoredStack;

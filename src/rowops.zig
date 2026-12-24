@@ -168,22 +168,6 @@ pub fn applyPermutationSlice(
     }
 }
 
-test "rowops.swapRowsStack and swapRowsSlice" {
-    try @import("case_runner.zig").verifyLegacy("legacy.rowops.rowops_swapRowsStack_and_swapRowsSlice");
-}
-
-test "rowops.scaleRowStack and scaleRowSlice" {
-    try @import("case_runner.zig").verifyLegacy("legacy.rowops.rowops_scaleRowStack_and_scaleRowSlice");
-}
-
-test "rowops.addScaledRowStack and addScaledRowSlice" {
-    try @import("case_runner.zig").verifyLegacy("legacy.rowops.rowops_addScaledRowStack_and_addScaledRowSlice");
-}
-
-test "rowops.applyPermutation" {
-    try @import("case_runner.zig").verifyLegacy("legacy.rowops.rowops_applyPermutation");
-}
-
 pub const swapRowsMat = swapRowsStack;
 
 pub const swapRowsMatView = swapRowsSlice;

@@ -178,6 +178,13 @@ def generate():
     extended(add)
     from historical_cases import generate as historical
     historical(add)
+    for suite, cases in suites.items():
+        unique = {}
+        for case in cases:
+            # Keep the first stable ID for identical inputs and expectations.
+            payload = {key: value for key, value in case.items() if key != 'id'}
+            unique.setdefault(json.dumps(payload, sort_keys=True), case)
+        suites[suite] = list(unique.values())
     for suite,cases in suites.items(): (OUT/f'{suite}.json').write_text(json.dumps(dict(schema_version=1,cases=cases),indent=2,allow_nan=False)+'\n')
     contracts=[dict(id='ndarray.init.'+label,suite='ndarray',category='contract',operation='init',dtype='f64',representation='NDArray',inputs=dict(a=[0],shape=shape),expected_error='AssertionFailed',source='hand',execution='native-child-process') for label,shape in [('zero_dimension',[2,0,3]),('rank_zero',[])]]
     for label,op,shape,index in [('index_bounds','get',[2,3],[2,0]),('wrong_offset_rank','offset3',[2,3],[0,0,0]),('view_length','matrixInit',[2,3],[])]:
@@ -187,10 +194,8 @@ def generate():
     manifest=dict(schema_version=1,generator='generate_regression.py/v4',numpy=np.__version__,scipy=scipy.__version__,files=files,case_count=sum(map(len,suites.values())),contract_count=len(contracts),abi_output_guard=dict(prefix=2,suffix=2,value=123))
     all_cases=[c for cases in suites.values() for c in cases]
     (OUT/'all.json').write_text(json.dumps(dict(schema_version=1,cases=all_cases),separators=(',',':'))+'\n')
-    from legacy_registry import generate as registry
-    registry(all_cases,OUT)
     manifest['provenance_files']={'historical_inputs.json':hashlib.sha256((ROOT/'tests/cases/historical_inputs.json').read_bytes()).hexdigest()}
-    manifest['derived_files']={name:hashlib.sha256((OUT/name).read_bytes()).hexdigest() for name in ['all.json','legacy_registry.json','legacy_cases.json']}
+    manifest['derived_files']={name:hashlib.sha256((OUT/name).read_bytes()).hexdigest() for name in ['all.json']}
     (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     print(f'{len(all_cases)} shared cases')
 

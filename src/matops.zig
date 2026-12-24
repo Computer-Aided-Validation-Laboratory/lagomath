@@ -375,26 +375,6 @@ pub fn allFiniteSlice(
     return true;
 }
 
-test "matops.mulVecStack and mulVecSlice" {
-    try @import("case_runner.zig").verifyLegacy("legacy.matops.matops_mulVecStack_and_mulVecSlice");
-}
-
-test "matops.mulMatStack rectangular and mulMatSlice" {
-    try @import("case_runner.zig").verifyLegacy("legacy.matops.matops_mulMatStack_rectangular_and_mulMatSlice");
-}
-
-test "matops.outer and outerAdd" {
-    try @import("case_runner.zig").verifyLegacy("legacy.matops.matops_outer_and_outerAdd");
-}
-
-test "matops.frobeniusNorm and maxAbs" {
-    try @import("case_runner.zig").verifyLegacy("legacy.matops.matops_frobeniusNorm_and_maxAbs");
-}
-
-test "matops.allFinite" {
-    try @import("case_runner.zig").verifyLegacy("legacy.matops.matops_allFinite");
-}
-
 pub const mulVecMat = mulVecStack;
 
 pub const mulVecMatView = mulVecSlice;

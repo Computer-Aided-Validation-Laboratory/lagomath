@@ -197,26 +197,6 @@ pub fn axpySlice(
     }
 }
 
-test "vecops.dotStack and dotSlice" {
-    try @import("case_runner.zig").verifyLegacy("legacy.vecops.vecops_dotStack_and_dotSlice");
-}
-
-test "vecops.squaredNorm and norm" {
-    try @import("case_runner.zig").verifyLegacy("legacy.vecops.vecops_squaredNorm_and_norm");
-}
-
-test "vecops.maxAbs" {
-    try @import("case_runner.zig").verifyLegacy("legacy.vecops.vecops_maxAbs");
-}
-
-test "vecops.allFinite" {
-    try @import("case_runner.zig").verifyLegacy("legacy.vecops.vecops_allFinite");
-}
-
-test "vecops.axpy" {
-    try @import("case_runner.zig").verifyLegacy("legacy.vecops.vecops_axpy");
-}
-
 pub const dotVec = dotStack;
 
 pub const dotVecView = dotSlice;

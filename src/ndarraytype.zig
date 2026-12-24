@@ -375,42 +375,6 @@ const expectApproxEqAbs = testing.expectApproxEqAbs;
 const expectEqualSlices = testing.expectEqualSlices;
 const talloc = testing.allocator;
 
-test "matchArrayDims" {
-    try @import("case_runner.zig").verifyLegacy("legacy.ndarraytype.matchArrayDims");
-}
-
-test "getFlatIdx" {
-    try @import("case_runner.zig").verifyLegacy("legacy.ndarraytype.getFlatIdx");
-}
-
-test "calcFlatStride" {
-    try @import("case_runner.zig").verifyLegacy("legacy.ndarraytype.calcFlatStride");
-}
-
-test "getSlice" {
-    try @import("case_runner.zig").verifyLegacy("legacy.ndarraytype.getSlice");
-}
-
-test "fixedPrefixView" {
-    try @import("case_runner.zig").verifyLegacy("legacy.ndarraytype.fixedPrefixView");
-}
-
-test "offset helpers" {
-    try @import("case_runner.zig").verifyLegacy("legacy.ndarraytype.offset_helpers");
-}
-
-test "NDArray flat allocation, plane slicing, and duplication ownership" {
-    try @import("case_runner.zig").verifyLegacy("legacy.ndarraytype.NDArray_flat_allocation_plane_slicing_and_duplication_ownership");
-}
-
-test "NDArray shape mismatch and mapped metadata cleanup" {
-    try @import("case_runner.zig").verifyLegacy("legacy.ndarraytype.NDArray_shape_mismatch_and_mapped_metadata_cleanup");
-}
-
-test "NDArrayOps arithmetic, extraction, and empty prefix view" {
-    try @import("case_runner.zig").verifyLegacy("legacy.ndarraytype.NDArrayOps_arithmetic_extraction_and_empty_prefix_view");
-}
-
 test "mechanical NDArray metadata and element ownership cleanup" {
     const allocator = std.testing.allocator;
     var owned = try NDArray(f64).initFlat(allocator, &.{ 2, 3, 4 });

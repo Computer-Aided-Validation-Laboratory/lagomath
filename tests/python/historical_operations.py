@@ -7,11 +7,7 @@
 # Authors: scepticalrabbit (Lloyd Fletcher)
 # -----------------------------------------------------------------------------
 
-"""Map the original named unit checks onto their shared execution cases."""
-import json
-from pathlib import Path
-
-ROOT=Path(__file__).resolve().parents[2]
+"""Map historical test names to operations for fixture generation."""
 # Function names in old test titles map to actual shared operations, never to a
 # passing placeholder. Multiple operations retain composite-test coverage.
 RULES={
@@ -60,25 +56,3 @@ def operations_for_test(test):
     if 'cleanup' in test['name']:operations.add('dupe')
     if 'allocation' in test['name']:operations.update(['fill','initFlat'])
     return operations
-
-
-def generate(cases,output):
-    source=json.loads((ROOT/'tests/cases/historical_inputs.json').read_text())['tests']
-    rows=[]
-    for test in source:
-        operations=operations_for_test(test)
-        relevant=[c for c in cases if c['operation'] in operations]
-        if not relevant:raise RuntimeError('Unmapped historical test: '+test['name'])
-        # Prefer extracted original data; retain every operation in composites.
-        selected=[]
-        for operation in sorted(operations):
-            matches=[c for c in relevant if c['operation']==operation]
-            if not matches:continue
-            for dtype in ['f32','f64','i32']:
-                typed=[c for c in matches if c['dtype']==dtype]
-                extracted=[c for c in typed if test['id'] in c['id']]
-                selected+=(extracted or typed)[:2]
-        rows.append(dict(id=test['id'],file=test['file'],name=test['name'],original_assertion_count=test['assertions'],case_ids=sorted({c['id'] for c in selected})))
-    selected_ids={i for row in rows for i in row['case_ids']}
-    (output/'legacy_registry.json').write_text(json.dumps(dict(schema_version=1,tests=rows),indent=2)+'\n')
-    (output/'legacy_cases.json').write_text(json.dumps(dict(cases=[c for c in cases if c['id'] in selected_ids]),separators=(',',':'))+'\n')
