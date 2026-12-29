@@ -1,0 +1,73 @@
+[project]
+name = "Lagomath"
+summary = "Lightweight, performance-oriented numerical mathematics library for vectors, matrices, and multidimensional arrays in Zig 0.17.1, with optional C ABI interoperability."
+docs = ["README.md", "dev/README.md"]
+
+[workflow]
+note = "Default to Stage 1. Never advance stages without explicit user instruction; passing tests or completing a plan does not authorise advancing stages."
+
+[[workflow.stages]]
+name = "Stage 1 — Zig implementation (default)"
+summary = "Develop scalar Zig types, operations, algorithms, and focused tests; do not touch C ABI, Python integration, or add SIMD unless explicitly requested."
+commands = [
+    "zig fmt --check .",
+    "zig build test -Doptimize=Debug",
+]
+
+[[workflow.stages]]
+name = "Stage 2 — Zig consolidation and verification"
+summary = "Enter only on explicit user request for full verification or release readiness; run Debug and ReleaseFast suites, examples, and consumer package check."
+commands = [
+    "zig fmt --check .",
+    "zig build test -Doptimize=Debug",
+    "zig build test -Doptimize=ReleaseFast",
+    "zig build examples",
+    "(cd integration/consumer && zig build run)",
+]
+
+[[workflow.stages]]
+name = "Stage 3 — Optional C ABI and interoperability"
+summary = "Enter only when explicitly directed to expose an approved feature via C ABI (`src/cabi.zig`); keep exports minimal, explicit, and tested via `pytest`/`cffi` against the built library."
+commands = [
+    "zig build cabi",
+]
+
+[[commands]]
+title = "Additional verified targets"
+commands = [
+    "zig build test-unit -Doptimize=Debug",
+    "zig build test-verbose",
+    "zig build run-example",
+    "zig build cases",
+    "zig build bench",
+]
+
+[[rules]]
+id = "LM-001"
+priority = "mandatory"
+instruction = "Use canonical type names (`Vec`, `Mat`, `VecView`, `MatView`, `NDArray`, `NDView`) for new code; only rename or remove legacy aliases (`VecStack`, `MatStack`, `VecSlice`, `MatSlice`) within an authorised task."
+
+[[rules]]
+id = "LM-002"
+priority = "mandatory"
+instruction = "Preserve ownership distinctions: `Vec`/`Mat` are inline fixed-size values; `VecView`/`MatView` borrow storage; `NDArray` owns metadata (and flat buffer via `initFlat`/`dupe`). Keep fixed-size and borrowed-view kernels allocation-free and never return dangling views or scratch-backed storage."
+
+[[rules]]
+id = "LM-003"
+priority = "mandatory"
+instruction = "Standard kernels assert invariants and assume finite input; `Checked` variants and the optional C ABI (`src/cabi.zig`) must validate external inputs and return explicit errors."
+
+[[rules]]
+id = "LM-004"
+priority = "mandatory"
+instruction = "Keep scalar implementations as the baseline; add explicit `*SIMD` variants only under a separate approval gate with benchmark evidence, and log both successful and unsuccessful evaluations in `dev/simd_perf_log.md`."
+
+[[rules]]
+id = "LM-005"
+priority = "mandatory"
+instruction = "Do not invent, move, or silently modify shared JSON test/benchmark fixtures (`tests/cases/`, `benchmarks/cases/`); keep JSON parsing and setup outside timed benchmark kernels."
+
+[[rules]]
+id = "LM-006"
+priority = "recommended"
+instruction = "Use compile-time dimensions for small fixed-size kernels and runtime dimensions for dynamically shaped arrays; prefer explicit row/column ordering, stride, and contiguity contracts without hidden copies."
